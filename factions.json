@@ -1,0 +1,244 @@
+{
+  "factions": [
+    {
+      "name": "Angels of Death",
+      "path": "factions/angels-of-death.json"
+    },
+    {
+      "name": "Hierotek Circle",
+      "path": "factions/heirotek_circle.json"
+    },
+    {
+      "name": "Wrecka Krew",
+      "path": "factions/wrecka.json"
+    },
+    {
+      "name": "Tempestus Aquilons",
+      "path": "factions/tempestus-aquilons.json"
+    },
+    {
+      "name": "Kasrkin",
+      "path": "factions/kasrkin.json"
+    },
+    {
+      "name": "Celestian Insidiants",
+      "path": "factions/celestian-insidiants.json"
+    },
+    {
+      "name": "Plague Marines",
+      "path": "factions/plague-marines.json"
+    },
+    {
+      "name": "Imperial Navy Breachers",
+      "path": "factions/breachers.json"
+    },
+    {
+      "name": "Vespid Stingwings",
+      "path": "factions/vespid_stingwings.json"
+    },
+    {
+      "name": "Nemesis Claw",
+      "path": "factions/nemesis_claw.json"
+    },
+    {
+      "name": "XV26 Stealth Battlesuits",
+      "path": "factions/xv26_stealth_battlesuits_mb2kbsidpq_tuh1yilji3.json"
+    },
+    {
+      "name": "Murderwing",
+      "path": "factions/eng_murderwing.json"
+    },
+    {
+      "name": "Legionary",
+      "path": "factions/legionaries_6yndlnh6ss_sj6tq9mwfg.json"
+    },
+    {
+      "name": "Scout Squad",
+      "path": "factions/eng_29_04_kt_teamrules_scout_squad_gsh9kmjzgi_cx2xtxmp8b.json"
+    },
+    {
+      "name": "Battleclade",
+      "path": "factions/eng_battleclade.json"
+    },
+    {
+      "name": "Wolf Scouts",
+      "path": "factions/eng_wolf_scouts.json"
+    },
+    {
+      "name": "Raveners",
+      "path": "factions/raveners_h8bosc0ksi_2kdh46uw2b.json"
+    },
+    {
+      "name": "Sanctifiers",
+      "path": "factions/eng_25_02_kt_teamrules_sanctifiers_3vpsecfbfe_vclbyfaed7.json"
+    },
+    {
+      "name": "Corsair Voidscarred",
+      "path": "factions/corsair_voidscarred_3war9i1i61_vjohvdpcb9.json"
+    },
+    {
+      "name": "Mandrakes",
+      "path": "factions/mandrakes_w2j9qwhaxz_oveknnlmoe.json"
+    },
+    {
+      "name": "Kommandos",
+      "path": "factions/kommandos.json"
+    },
+    {
+      "name": "Canoptek Circle",
+      "path": "factions/canoptek_circle_bycd4gthzi_muwxpurwyi.json"
+    },
+    {
+      "name": "Deathwatch",
+      "path": "factions/deathwatch_eckqbvjgev_xx8idxaee1.json"
+    },
+    {
+      "name": "Spectre Squad",
+      "path": "factions/spectre_squad_tjajenyi2s_jtwwg4lnyv.json"
+    },
+    {
+      "name": "Void-Dancer Troupe",
+      "path": "factions/void_dancer_troupe_ssx3dictyj_wqetugnbsb.json"
+    },
+    {
+      "name": "Phobos Strike Team",
+      "path": "factions/phobos_strike_team.json"
+    },
+    {
+      "name": "Warpcoven",
+      "path": "factions/eng_29_04_kt_teamrules_warpcoven_dlvflmyfdc_tqfq81iy7v.json"
+    },
+    {
+      "name": "Elucidian Starstriders",
+      "path": "factions/elucidian_starstriders_4c0hnv9gz9_4fuvbi96ce.json"
+    },
+    {
+      "name": "Hearthkyn Salvagers",
+      "path": "factions/hearthkyn_salvagers_7ih6r2u7u4_sof3ovjopi.json"
+    },
+    {
+      "name": "Blades of Khaine",
+      "path": "factions/eng_29_04_killl_team_team_rules_blades_of_khaine_p7jsqt6jno_y4kh2lus1f.json"
+    },
+    {
+      "name": "Novitiates",
+      "path": "factions/novitiates_fbgjxsr6jr_n9u67y9fqg.json"
+    },
+    {
+      "name": "Pathfinders",
+      "path": "factions/pathfinders_crku85mt98_cz5ppchbrp.json"
+    },
+    {
+      "name": "Hernkyn Yaegirs",
+      "path": "factions/hernkyn_yaegirs_zro9mop6gm_5dh92aq2hh.json"
+    },
+    {
+      "name": "Imperial Navy Breachers",
+      "path": "factions/imperial_navy_breachers_rewo4ec9tu_s8nxbnhi3g.json"
+    },
+    {
+      "name": "Inquisitorial Agent",
+      "path": "factions/inquisitorial_agents_wbhy621vsh_8vdslyllbw.json"
+    },
+    {
+      "name": "Fellgor Ravagers",
+      "path": "factions/fellgor_ravagers_fqibsrozih_vevv8hkwbg.json"
+    },
+    {
+      "name": "Goremongers",
+      "path": "factions/goremongers_koq98fxysa_7cc5ewsb8n.json"
+    },
+    {
+      "name": "Hand of the Archon",
+      "path": "factions/hand_of_the_archon_1pzipa9jpj_tgfmqz67em.json"
+    },
+    {
+      "name": "Exaction Squad",
+      "path": "factions/exaction_squad_k74wxsnlnw_zyou5llnox.json"
+    },
+    {
+      "name": "Exodite Dragon Masters",
+      "path": "factions/exodite_dragon_masters_nizemjb7i0_ik2qzzceww.json"
+    },
+    {
+      "name": "Brood Brothers",
+      "path": "factions/brood_brothers_erpd2tlq1v_bk2yae2msr.json"
+    },
+    {
+      "name": "Chaos Cult",
+      "path": "factions/chaos_cult_dvssv655ai_x7y0cwumij.json"
+    },
+    {
+      "name": "Angels of Death",
+      "path": "factions/eng_26_08_killteam_angels_of_death.json"
+    },
+    {
+      "name": "Celestian Insidiants",
+      "path": "factions/celestian_insidiants_2wtrtziyjq_qp4yglgiek.json"
+    },
+    {
+      "name": "Hierotek Circle",
+      "path": "factions/hierotek_circle_hvibgju874_tpilpli4bp.json"
+    },
+    {
+      "name": "Murderwing",
+      "path": "factions/murderwing_zxllmaqp3f_lgnyy66vvq.json"
+    },
+    {
+      "name": "Pathfinders",
+      "path": "factions/pathfinders_ug3fvofagp_lttqfgjtmo.json"
+    },
+    {
+      "name": "Imperial Navy Breachers",
+      "path": "factions/imperial_navy_breachers_e8pz95sg80_n949wv0uht.json"
+    },
+    {
+      "name": "Mandrakes",
+      "path": "factions/mandrakes_4r3ce9lvn0_2y6g3camgx.json"
+    },
+    {
+      "name": "Wolf Scouts",
+      "path": "factions/wolf_scouts_peqm4j54jo_qebzpvsikv.json"
+    },
+    {
+      "name": "Hernkyn Yaegirs",
+      "path": "factions/hernkyn_yaegirs_d0yqfyo42x_eyptbnkebb.json"
+    },
+    {
+      "name": "Inquisitorial Agents",
+      "path": "factions/eng_02_12_kt_team_rules_inquisitorial_agents.json"
+    },
+    {
+      "name": "Celestian Insidiants",
+      "path": "factions/eng_02_12_kt_team_rules_celestian_insidiants_u9semoghkr_rkv7lkdmaf.json"
+    },
+    {
+      "name": "Deathwatch",
+      "path": "factions/eng_02_12_kt_team_rules_deathwatch_qxpeepdfhx_ztib6txakz.json"
+    },
+    {
+      "name": "Exodite Dragon Masters",
+      "path": "factions/eng_02_12_kt_team_rules_exodite_dragon_masters_keb0dy4o25_yphc7eh2ct.json"
+    },
+    {
+      "name": "Scout Squad",
+      "path": "factions/scout_squad_ypsc7zp9g9_laxgtgda9k.json"
+    },
+    {
+      "name": "Warpcoven",
+      "path": "factions/warpcoven_i14kodeunw_u2jzvy7oef.json"
+    },
+    {
+      "name": "Chaos Cult",
+      "path": "factions/eng_02_12_kt_team_rules_chaos_cult_klbi4z9dd8_w1mltgicbg.json"
+    },
+    {
+      "name": "Ratlings",
+      "path": "factions/ratlings_mcwb10vhdu_5taehpo65u.json"
+    },
+    {
+      "name": "Elucidian Starstriders",
+      "path": "factions/eng_02_12_kt_team_rules_elucidian_starstriders_3u1zcpujoa_gepamoltkb.json"
+    }
+  ]
+}

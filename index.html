@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kill Team Landscape Dashboard</title>
+    <style>
+        :root {
+            --bg-dark: #121316;
+            --panel-bg: #1c1e24;
+            --card-bg: #252830;
+            --accent-orange: #d9531e;
+            --accent-gold: #f39c12;
+            --accent-cyan: #00e5ff;
+            --accent-green: #2ecc71;
+            --text-light: #eceef1;
+            --text-dim: #9aa0ac;
+            --border-color: #333742;
+            --pinned-bg: #1e222d;
+            --header-height: 44px;
+            --checkpoints-bar-height: 32px;
+            
+            --tracker-width: 230px;
+        }
+
+        html {
+            font-size: 75%; 
+            transition: font-size 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Compact Header */
+        header {
+            background-color: var(--panel-bg);
+            border-bottom: 2px solid var(--accent-orange);
+            padding: 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+        }
+
+        header h1 {
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background-color: var(--border-color);
+            color: #fff;
+            border: 1px solid #555;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 32px;
+            text-decoration: none;
+        }
+
+        .btn-icon {
+            font-weight: bold;
+            padding: 6px 12px;
+        }
+
+        .btn:active, .btn:hover { background-color: #444; }
+        .btn-primary { background-color: var(--accent-orange); border-color: var(--accent-orange); }
+        .btn-primary:active, .btn-primary:hover { background-color: #b84315; }
+
+        /* Dropdown styling */
+        .faction-select {
+            background-color: var(--bg-dark);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+            outline: none;
+            max-width: 180px;
+            padding: 0 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            height: 32px;
+            cursor: pointer;
+        }
+
+        .faction-select option {
+            background-color: var(--panel-bg);
+            color: var(--text-light);
+        }
+
+        /* TOP COLLAPSIBLE GAME CHECKPOINTS DRAWER */
+        .checkpoints-wrapper {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            z-index: 55;
+            position: relative;
+        }
+
+        .checkpoints-bar {
+            height: var(--checkpoints-bar-height);
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: #181a20;
+        }
+
+        .checkpoints-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 100%;
+            touch-action: manipulation;
+        }
+
+        .checkpoints-toggle-btn:hover {
+            color: #fff;
+        }
+
+        .checkpoints-summary {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .checkpoints-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkpoints-clear-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-dim);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            height: 22px;
+            touch-action: manipulation;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .checkpoints-clear-btn:hover {
+            color: var(--accent-orange);
+            border-color: var(--accent-orange);
+        }
+
+        .checkpoints-panel {
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 8px 15px 12px 15px;
+            background-color: var(--bg-dark);
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            transition: max-height 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
+            opacity: 1;
+        }
+
+        .checkpoints-wrapper.collapsed .checkpoints-panel {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            opacity: 0;
+            overflow: hidden;
+            border-top-color: transparent;
+        }
+
+        .checkpoint-section {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .checkpoint-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .checkpoint-section-title {
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent-gold);
+        }
+
+        .checkpoint-section-count {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            font-weight: bold;
+        }
+
+        .checkpoint-tiles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .checkpoint-tile {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-orange);
+            border-radius: 5px;
+            color: var(--text-light);
+            padding: 6px 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+        }
+
+        .checkpoint-tile:hover {
+            border-color: var(--accent-gold);
+            background-color: #2d313b;
+        }
+
+        .checkpoint-tile:active {
+            transform: scale(0.98);
+        }
+
+        .checkpoint-tile.completed {
+            background-color: rgba(46, 204, 113, 0.14);
+            border-color: var(--accent-green);
+            border-left-color: var(--accent-green);
+            color: #c8f7dc;
+        }
+
+        .checkpoint-tile.completed .checkpoint-label {
+            text-decoration: line-through;
+            opacity: 0.85;
+        }
+
+        .checkpoint-check {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            border: 1px solid var(--text-dim);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            color: transparent;
+        }
+
+        .checkpoint-tile.completed .checkpoint-check {
+            background-color: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #0e1712;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* LEFT COLUMN */
+        .sidebar-left {
+            width: 18.5rem;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            height: 100%;
+        }
+
+        .search-box {
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .nav-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem;
+            padding-bottom: 3rem; 
+        }
+
+        .category-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.6rem 0.4rem 0.25rem 0.4rem;
+            padding-right: 4px;
+        }
+
+        .category-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .archetype-subheader {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            font-weight: bold;
+            letter-spacing: 0.4px;
+            margin: 0.45rem 0.4rem 0.15rem 0.65rem;
+        }
+
+        .category-track-header {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 0.5rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 2px;
+            background-color: transparent;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 2.5rem; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-item-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            margin-left: 4px;
+        }
+
+        .nav-item:active, .nav-item.active {
+            background-color: var(--accent-orange);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .nav-item.active .track-add-btn {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        .track-add-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--accent-gold);
+            border-radius: 4px;
+            width: 22px;
+            height: 22px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .track-add-btn:active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* TRACKER SUB-ROW STYLING */
+        .nav-tracker-subrow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 4px 6px;
+            margin: 2px 0 4px 10px;
+            font-size: 0.8rem;
+        }
+
+        .subrow-title {
+            color: var(--text-light);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 95px;
+        }
+
+        .subrow-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .subrow-btn {
+            background: var(--border-color);
+            border: none;
+            color: #fff;
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .subrow-btn:active { background: #555; }
+
+        .subrow-val {
+            color: var(--accent-orange);
+            font-weight: bold;
+            min-width: 18px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .subrow-val.incapacitated {
+            color: #ff4d4d;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+        }
+
+        .subrow-del {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0 2px;
+        }
+        .subrow-del:hover { color: #ff4d4d; }
+
+        /* MIDDLE COLUMN */
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            min-width: 0; 
+            height: 100%;
+        }
+
+        .card-detail {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--accent-orange);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title h2 { font-size: 1.3rem; color: #fff; }
+        .card-subtitle { font-size: 0.8rem; color: var(--accent-gold); text-transform: uppercase; margin-top: 2px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            background: var(--panel-bg);
+            padding: 0.5rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-box .label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; }
+        .stat-box .value { font-size: 1.1rem; font-weight: bold; color: var(--accent-gold); }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 0.6rem 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 28rem;
+        }
+
+        th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background-color: var(--panel-bg); color: var(--accent-gold); text-transform: uppercase; font-size: 0.7rem; }
+        
+        .rule-text { font-size: 0.9rem; line-height: 1.4; color: var(--text-light); margin-bottom: 0.6rem; }
+        .keywords { margin-top: 0.6rem; font-size: 0.7rem; color: var(--text-dim); border-top: 1px dashed var(--border-color); padding-top: 0.5rem; text-transform: uppercase; }
+
+        /* RIGHT COLUMN (PINNED DASHBOARD) */
+        .sidebar-right {
+            width: 17.5rem;
+            background-color: var(--pinned-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 0.6rem;
+            height: 100%;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .pinned-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .pinned-header h3 { font-size: 0.85rem; text-transform: uppercase; color: var(--accent-gold); }
+        .pinned-count { font-size: 0.75rem; background-color: var(--panel-bg); padding: 2px 8px; border-radius: 10px; }
+        .close-drawer-btn { display: none; background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+
+        .pinned-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-bottom: 2rem;
+        }
+        
+        .pinned-category-divider {
+            font-size: 0.65rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2px;
+            margin-top: 6px;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .pinned-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-orange);
+            border-radius: 6px;
+            padding: 0.5rem;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.2s;
+        }
+
+        .pinned-card:active { transform: scale(0.98); }
+        .pinned-card h4 { font-size: 0.85rem; color: #fff; margin-bottom: 4px; padding-right: 25px; }
+        .pinned-card .unpin-btn { position: absolute; top: 5px; right: 5px; background: none; border: none; color: var(--text-dim); font-size: 1.2rem; cursor: pointer; width: 30px; height: 30px; }
+        .pinned-card .mini-body { font-size: 0.75rem; color: var(--text-dim); line-height: 1.3; }
+
+        /* SCORE TRACKER OVERLAY */
+        .score-tracker {
+            position: relative; 
+            flex-shrink: 0;
+            height: 100%; 
+            width: var(--tracker-width); 
+            background-color: var(--panel-bg);
+            border-left: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: margin-right 0.3s ease, width 0.3s ease; 
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            z-index: 90; 
+            margin-right: 0; 
+        }
+
+        .score-tracker.collapsed {
+            margin-right: calc(-1 * var(--tracker-width));
+        }
+
+        .tracker-toggle {
+            position: absolute;
+            top: 40vh;
+            left: -30px;
+            width: 30px;
+            height: 60px;
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            color: var(--accent-gold);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transform: translateY(-50%);
+            touch-action: manipulation;
+        }
+
+        .tracker-content {
+            padding: 8px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tracker-header {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .header-tracker-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .reset-match-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            border-radius: 4px;
+            cursor: pointer;
+            height: 28px;
+            padding: 0 7px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .reset-match-btn:hover {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        .reset-match-btn.armed {
+            border-color: var(--accent-orange);
+            background-color: var(--accent-orange);
+            color: #fff;
+        }
+
+        .player-action-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--accent-gold);
+            border-radius: 4px;
+            cursor: pointer;
+            width: 28px; 
+            height: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            touch-action: manipulation;
+        }
+
+        .player-action-btn:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .turn-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .turn-controls {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 2px;
+        }
+
+        .field-label {
+            font-size: 1.05rem; 
+            color: #fff; 
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .players-grid {
+            display: grid;
+            gap: 6px;
+        }
+
+        .player-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 110px; 
+        }
+
+        .player-title-input {
+            width: 100%;
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+            font-weight: bold;
+            text-transform: uppercase;
+            background-color: rgba(0, 0, 0, 0.25);
+            border: 1px solid transparent;
+            border-bottom: 1px dashed var(--border-color);
+            border-radius: 4px;
+            padding: 2px 4px;
+            outline: none;
+            user-select: text;
+        }
+
+        .player-title-input:hover,
+        .player-title-input:focus {
+            border-color: var(--accent-gold);
+            background-color: var(--bg-dark);
+            color: #fff;
+        }
+
+        .counter-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px;
+            gap: 2px;
+            transition: all 0.2s;
+        }
+
+        /* PRIMARY (+50%) CSS OVERRIDES */
+        .counter-box.doubled {
+            border: 2px solid var(--accent-cyan) !important;
+            background-color: rgba(0, 229, 255, 0.05);
+        }
+
+        .field-label.clickable {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .field-label.clickable:hover {
+            color: var(--accent-cyan);
+        }
+
+        .dbl-badge {
+            background-color: var(--accent-cyan);
+            color: #000;
+            font-size: 0.65rem;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .kill-bonus-btn {
+            width: 100%;
+            margin-top: 2px;
+            padding: 4px 6px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+            touch-action: manipulation;
+        }
+
+        .kill-bonus-btn.active {
+            border-color: var(--accent-gold);
+            background-color: rgba(243, 156, 18, 0.18);
+            color: var(--accent-gold);
+        }
+
+        /* INITIATIVE BONUS TOGGLE TILES */
+        .init-toggle-box {
+            width: 100%;
+            padding: 7px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-dim);
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+            touch-action: manipulation;
+        }
+
+        .init-toggle-box:hover {
+            border-color: #555;
+            color: var(--text-light);
+        }
+
+        .init-toggle-box.selected {
+            border: 2px solid var(--accent-cyan);
+            background-color: rgba(0, 229, 255, 0.16);
+            color: #fff;
+        }
+
+        /* TOTAL TILE CSS */
+        .total-box {
+            background-color: rgba(0,0,0,0.4);
+            border: 1px solid var(--border-color);
+            border-top: 2px solid var(--accent-orange);
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .counter-controls {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 2px;
+        }
+
+        .btn-inc {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            color: var(--text-dim);
+            font-size: 1rem; 
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 28px; 
+            min-width: 24px; 
+            touch-action: manipulation; 
+        }
+
+        .btn-inc:active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .counter-val {
+            font-size: 1.6rem; 
+            font-weight: bold;
+            color: var(--accent-orange);
+            line-height: 1;
+            min-width: 26px; 
+            text-align: center;
+        }
+
+        .turn-val {
+            font-size: 2.25rem; 
+        }
+
+        .tracker-content::-webkit-scrollbar { width: 4px; }
+        .tracker-content::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* MODAL POPUP FOR PINNED CARDS */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 110;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--accent-orange);
+            border-radius: 10px;
+            padding: 1.25rem;
+            max-width: 37.5rem;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9;
+        }
+
+        .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text-dim); }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 768px) {
+            .checkpoints-panel {
+                grid-template-columns: 1fr;
+                max-height: 45vh;
+            }
+            .sidebar-right {
+                position: fixed;
+                top: calc(var(--header-height) + var(--checkpoints-bar-height));
+                right: 0;
+                bottom: 0;
+                z-index: 10;
+                transform: translateX(100%);
+                box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            }
+            .sidebar-right.open { transform: translateX(0); }
+            .close-drawer-btn { display: block; }
+            .overlay.open { display: block; }
+            #togglePinsBtn { display: flex !important; }
+            
+            .score-tracker {
+                position: fixed;
+                top: calc(var(--header-height) + var(--checkpoints-bar-height));
+                right: 0;
+                height: calc(100vh - var(--header-height) - var(--checkpoints-bar-height));
+            }
+            .score-tracker.collapsed {
+                margin-right: 0;
+                transform: translateX(var(--tracker-width));
+            }
+        }
+
+        @media (min-width: 769px) {
+            #togglePinsBtn { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><span>⚔️</span> KT Dashboard</h1>
+        <div class="header-actions">
+            <!-- SCALING CONTROLS -->
+            <div style="display:flex; gap:2px; margin-right: 5px;">
+                <button class="btn btn-icon" onclick="adjustZoom(-10)" title="Make Text Smaller" style="touch-action: manipulation;">Scale -</button>
+                <button class="btn btn-icon" onclick="adjustZoom(10)" title="Make Text Larger" style="touch-action: manipulation;">Scale +</button>
+            </div>
+
+            <!-- GITHUB REPOSITORY FACTION DROPDOWN -->
+            <select id="factionDropdown" class="faction-select" onchange="switchFaction(this.value)">
+                <option value="" disabled selected>Loading Factions...</option>
+            </select>
+
+            <button class="btn btn-primary" id="togglePinsBtn" style="display:none;" onclick="toggleDrawer()">
+                📌 Pins (<span id="btnPinCount">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- TOP COLLAPSIBLE GAME CHECKPOINTS DRAWER -->
+    <div class="checkpoints-wrapper collapsed" id="checkpointsWrapper">
+        <div class="checkpoints-bar">
+            <button
+                type="button"
+                class="checkpoints-toggle-btn"
+                id="checkpointsToggleBtn"
+                aria-expanded="false"
+                aria-controls="checkpointsPanel"
+                onclick="toggleCheckpoints()"
+            >
+                <span id="checkpointsArrow">▲</span>
+                <span>Game Checkpoints</span>
+            </button>
+            <div class="checkpoints-bar-right">
+                <span class="checkpoints-summary" id="checkpointsSummary">0 / 14</span>
+                <button
+                    type="button"
+                    class="checkpoints-clear-btn"
+                    onclick="clearAllCheckpoints()"
+                    title="Uncheck all Game Checkpoints"
+                >
+                    Clear
+                </button>
+            </div>
+        </div>
+
+        <div class="checkpoints-panel" id="checkpointsPanel">
+            <div class="checkpoint-section">
+                <div class="checkpoint-section-header">
+                    <span class="checkpoint-section-title">Setup</span>
+                    <span class="checkpoint-section-count" id="setupCheckpointCount">0 / 9</span>
+                </div>
+                <div class="checkpoint-tiles" id="setupCheckpointsList"></div>
+            </div>
+
+            <div class="checkpoint-section">
+                <div class="checkpoint-section-header">
+                    <span class="checkpoint-section-title">Game</span>
+                    <span class="checkpoint-section-count" id="gameCheckpointCount">0 / 5</span>
+                </div>
+                <div class="checkpoint-tiles" id="gameCheckpointsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+        <!-- Left Nav -->
+        <div class="sidebar-left">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search rules..." onkeyup="filterNav()">
+            </div>
+            <div class="nav-list" id="navList"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="empty-state">
+                <h2>Loading Factions from Repository...</h2>
+            </div>
+        </div>
+
+        <!-- Right Sidebar / Mobile Drawer (Pinned Cards) -->
+        <div class="sidebar-right" id="rightSidebar">
+            <div class="pinned-header">
+                <h3>Quick Reference</h3>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="pinned-count" id="pinCount">0 / 8</span>
+                    <button class="close-drawer-btn" onclick="toggleDrawer()">&times;</button>
+                </div>
+            </div>
+            <div class="pinned-list" id="pinnedList">
+                <div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:20px;">
+                    No cards pinned yet.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Match Tracker Overlay -->
+        <div class="score-tracker collapsed" id="scoreTracker">
+            <button class="tracker-toggle" onclick="toggleTracker()" id="trackerBtn">◀</button>
+            
+            <div class="tracker-content">
+                <div class="tracker-header">
+                    <span>Tracker</span>
+                    <div class="header-tracker-actions">
+                        <button class="reset-match-btn" id="resetMatchBtn" onclick="handleResetClick()" title="Click once to arm, click again to reset match">Reset</button>
+                        <button class="player-action-btn" id="removePlayerBtn" onclick="removePlayer()" title="Remove Player" style="display: none;">-</button>
+                        <button class="player-action-btn" onclick="addPlayer()" title="Add Player">+</button>
+                    </div>
+                </div>
+                
+                <!-- Global Turn Counter -->
+                <div class="turn-container">
+                    <span class="field-label">Turn</span>
+                    <div class="turn-controls">
+                        <button class="btn-inc" onclick="updateTurn(-1)">◀</button>
+                        <span class="counter-val turn-val" id="val-turn">1</span>
+                        <button class="btn-inc" onclick="updateTurn(1)">▶</button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Player Columns Container -->
+                <div class="players-grid" id="playersGrid">
+                    <!-- Players are injected here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL RECORD MODAL POPUP -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+            <div id="modalCardBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // REPOSITORY & DATA VARIABLES
+        let allFactions = {};
+        let factionArchetypesMap = {};
+        let factionOperativeSelectionMap = {};
+        let activeFactionName = "";
+        let activeFactionArchetypes = [];
+        let activeFactionOperativeSelection = [];
+        
+        let rulesDatabase = [];
+        let selectedId = null;
+        let pinnedIds = [];
+        
+        // ROSTER / WOUND TRACKING STORAGE
+        let rosterTrackers = [];
+
+        // GAME CHECKPOINTS CONFIGURATION
+        const CHECKPOINTS_STORAGE_KEY = 'kt_dashboard_game_checkpoints_v1';
+        const checkpointSections = {
+            setup: [
+                { id: 'setup_pick_map', label: 'Pick Map' },
+                { id: 'setup_pick_crit_op', label: 'Pick Crit Op' },
+                { id: 'setup_roll_pregame_init', label: 'Roll Pre-game Initiative' },
+                { id: 'setup_give_init_reroll', label: 'Give Init Re-roll' },
+                { id: 'setup_pick_drop_zone', label: 'Pick Drop Zone' },
+                { id: 'setup_reveal_teams', label: 'Reveal teams' },
+                { id: 'setup_select_tac_op', label: 'Select Tac Op' },
+                { id: 'setup_deploy_equipment', label: 'Deploy Equipment' },
+                { id: 'setup_deploy_teams', label: 'Deploy teams' }
+            ],
+            game: [
+                { id: 'game_roll_initiative', label: 'Roll Initiative' },
+                { id: 'game_tp_cp', label: 'TP1 - 3CP Each (+1/+2 TP2/3/4)' },
+                { id: 'game_give_init_card', label: 'Give Init Card' },
+                { id: 'game_select_primary_op', label: 'Select Primary Op' },
+                { id: 'game_play_strat_ploys', label: 'Play Strat Ploys' }
+            ]
+        };
+
+        let checkpointsCollapsed = true;
+        let completedCheckpoints = {};
+
+        function loadCheckpointsState() {
+            try {
+                const raw = localStorage.getItem(CHECKPOINTS_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return;
+                if (typeof parsed.collapsed === 'boolean') {
+                    checkpointsCollapsed = parsed.collapsed;
+                }
+                if (parsed.completed && typeof parsed.completed === 'object') {
+                    completedCheckpoints = parsed.completed;
+                }
+            } catch (err) {
+                console.warn("Unable to load checkpoints state:", err);
+            }
+        }
+
+        function saveCheckpointsState() {
+            try {
+                localStorage.setItem(CHECKPOINTS_STORAGE_KEY, JSON.stringify({
+                    collapsed: checkpointsCollapsed,
+                    completed: completedCheckpoints
+                }));
+            } catch (err) {
+                console.warn("Unable to save checkpoints state:", err);
+            }
+        }
+
+        function applyCheckpointsCollapseState() {
+            const wrapper = document.getElementById('checkpointsWrapper');
+            const toggleBtn = document.getElementById('checkpointsToggleBtn');
+            const arrow = document.getElementById('checkpointsArrow');
+            if (!wrapper || !toggleBtn || !arrow) return;
+
+            if (checkpointsCollapsed) {
+                wrapper.classList.add('collapsed');
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                arrow.textContent = '▲';
+            } else {
+                wrapper.classList.remove('collapsed');
+                toggleBtn.setAttribute('aria-expanded', 'true');
+                arrow.textContent = '▼';
+            }
+        }
+
+        function toggleCheckpoints() {
+            checkpointsCollapsed = !checkpointsCollapsed;
+            applyCheckpointsCollapseState();
+            saveCheckpointsState();
+        }
+
+        function toggleCheckpointTile(checkpointId) {
+            completedCheckpoints[checkpointId] = !completedCheckpoints[checkpointId];
+            renderCheckpoints();
+            saveCheckpointsState();
+        }
+
+        function clearGameCheckpoints() {
+            checkpointSections.game.forEach(item => {
+                delete completedCheckpoints[item.id];
+            });
+            renderCheckpoints();
+            saveCheckpointsState();
+        }
+
+        function clearAllCheckpoints() {
+            completedCheckpoints = {};
+            renderCheckpoints();
+            saveCheckpointsState();
+        }
+
+        function renderCheckpoints() {
+            const setupList = document.getElementById('setupCheckpointsList');
+            const gameList = document.getElementById('gameCheckpointsList');
+            if (!setupList || !gameList) return;
+
+            const renderSectionTiles = (items, container) => {
+                container.innerHTML = items.map(item => {
+                    const isDone = Boolean(completedCheckpoints[item.id]);
+                    return `
+                        <button
+                            type="button"
+                            class="checkpoint-tile ${isDone ? 'completed' : ''}"
+                            aria-pressed="${isDone}"
+                            onclick="toggleCheckpointTile('${item.id}')"
+                        >
+                            <span class="checkpoint-check" aria-hidden="true">${isDone ? '✓' : ''}</span>
+                            <span class="checkpoint-label">${escapeAttr(item.label)}</span>
+                        </button>
+                    `;
+                }).join('');
+                return items.filter(i => Boolean(completedCheckpoints[i.id])).length;
+            };
+
+            const setupDone = renderSectionTiles(checkpointSections.setup, setupList);
+            const gameDone = renderSectionTiles(checkpointSections.game, gameList);
+            const totalDone = setupDone + gameDone;
+            const totalItems = checkpointSections.setup.length + checkpointSections.game.length;
+
+            document.getElementById('setupCheckpointCount').textContent = `${setupDone} / ${checkpointSections.setup.length}`;
+            document.getElementById('gameCheckpointCount').textContent = `${gameDone} / ${checkpointSections.game.length}`;
+            document.getElementById('checkpointsSummary').textContent = `${totalDone} / ${totalItems}`;
+        }
+
+        // TAC OPS CATALOG GROUPED BY ARCHETYPE
+        const tacOpsCatalog = {
+            'Security': [
+                {
+                    id: 'tac_sec_plant_banner',
+                    category: 'Tac Ops',
+                    archetype: 'Security',
+                    title: 'Plant Banner',
+                    subtitle: 'Security Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> When you perform the Plant Banner action.',
+                        '<b>MISSION ACTION - PLANT BANNER (1 APL):</b>',
+                        '▶ Place your Banner mission marker within the active operative\'s control range, wholly within your opponent\'s territory and more than 5" from a neural killzone edge. Operatives can perform the Pick Up Marker action on your Banner mission marker.',
+                        '◆ An operative cannot perform this action during the first turning point, while within control range of an enemy operative, or if a friendly operative has already performed this action during the battle.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first, if your Banner mission marker is wholly within your opponent\'s territory and friendly operatives control it, you score 1VP; if that\'s true and no enemy operatives contest it, you score 2VP instead. Note your Banner mission marker must be in the killzone (not being carried) to score.'
+                    ]
+                },
+                {
+                    id: 'tac_sec_martyrs',
+                    category: 'Tac Ops',
+                    archetype: 'Security',
+                    title: 'Martyrs',
+                    subtitle: 'Security Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time a friendly operative is incapacitated while contesting an objective marker.',
+                        '<b>ADDITIONAL RULES:</b> Whenever a friendly operative is incapacitated while contesting an objective marker, that marker gains one of your Martyr tokens. Note that this is only the first time each operative is incapacitated, so if an operative is incapacitated, set back up (e.g. HIEROTEK CIRCLE Reanimation Protocols) and then subsequently incapacitated again, a second Martyr token cannot be gained as a result.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first, if friendly operatives contest an objective marker that has one or more of your Martyr tokens, you can remove any of those tokens. For each token you remove, you score 1VP; if friendly operatives also control that marker, you score 2VP instead.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                },
+                {
+                    id: 'tac_sec_envoy',
+                    category: 'Tac Ops',
+                    archetype: 'Security',
+                    title: 'Envoy',
+                    subtitle: 'Security Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time you select an envoy.',
+                        '<b>ADDITIONAL RULES:</b> As a STRATEGIC GAMBIT in each turning point after the first, select one friendly operative to be your envoy until the Ready step of the next Strategy phase. You cannot select an operative you selected during a previous turning point or an operative that\'s ignored for the kill op.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first, if your envoy is wholly within enemy territory and not within control range of enemy operatives, you score 1VP; if this is true and your envoy has not lost any wounds during that turning point, you score 2VP instead.'
+                    ]
+                }
+            ],
+            'Infiltration': [
+                {
+                    id: 'tac_inf_track_enemy',
+                    category: 'Tac Ops',
+                    archetype: 'Infiltration',
+                    title: 'Track Enemy',
+                    subtitle: 'Infiltration Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time you score VP from this op.',
+                        '<b>ADDITIONAL RULES:</b> An enemy operative is being tracked if it\'s a valid target for a friendly operative within 6" of it. That friendly operative must have a Conceal order, cannot be a valid target for the enemy operative it\'s attempting to track, and cannot be within control range of enemy operatives.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first:',
+                        '• If one enemy operative is being tracked, you score 1VP, or 2VP instead if it\'s the fourth turning point.',
+                        '• If two or more enemy operatives are being tracked, you score 2VP.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                },
+                {
+                    id: 'tac_inf_plant_devices',
+                    category: 'Tac Ops',
+                    archetype: 'Infiltration',
+                    title: 'Plant Devices',
+                    subtitle: 'Infiltration Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time a friendly operative performs the Plant Device action.',
+                        '<b>MISSION ACTION - PLANT DEVICE (1 APL):</b>',
+                        '▶ One objective marker the active operative controls gains one of your Device tokens.',
+                        '◆ An operative cannot perform this action during the first turning point, while within control range of an enemy operative, or if that objective marker already has one of your Device tokens.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first:',
+                        '• If your opponent\'s objective marker has one of your Device tokens, you score 1VP.',
+                        '• For each other objective marker enemy operatives contest that has one of your Device tokens, you score 1VP.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                },
+                {
+                    id: 'tac_inf_steal_intelligence',
+                    category: 'Tac Ops',
+                    archetype: 'Infiltration',
+                    title: 'Steal Intelligence',
+                    subtitle: 'Infiltration Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time an enemy operative is incapacitated.',
+                        '<b>ADDITIONAL RULES:</b> Whenever an enemy operative is incapacitated, before it\'s removed from the killzone, place one of your Intelligence mission markers within its control range. Friendly operatives can perform the Pick Up Marker action on your Intelligence mission markers, and for the purposes of that action\'s conditions, ignore the first Intelligence mission marker the active operative is carrying. In other words, each friendly operative can carry up to two Intelligence mission markers, or one and one other marker.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first, if any friendly operatives are carrying any of your Intelligence mission markers, you score 1VP.',
+                        '• At the end of the battle, for each of your Intelligence mission markers friendly operatives are carrying, you score 1VP.'
+                    ]
+                }
+            ],
+            'Recon': [
+                {
+                    id: 'tac_rec_flank',
+                    category: 'Tac Ops',
+                    archetype: 'Recon',
+                    title: 'Flank',
+                    subtitle: 'Recon Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> As a STRATEGIC GAMBIT.',
+                        '<b>ADDITIONAL RULES:</b> Divide the killzone into two flanks (left and right) by drawing an imaginary line that\'s just like the centreline, except it runs from the centre of each player\'s killzone edge. An operative contests a flank while both wholly within it and wholly within their opponent\'s territory. Friendly operatives control a flank if the total APL stat of those contesting it is greater than that of enemy operatives.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• After you reveal this op, at the end of each turning point after the first, for each flank friendly operatives control, you score 1VP.',
+                        '• In the fourth turning point, if friendly operatives also controlled that flank at the end of the third turning point, you score 2VP instead.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                },
+                {
+                    id: 'tac_rec_retrieval',
+                    category: 'Tac Ops',
+                    archetype: 'Recon',
+                    title: 'Retrieval',
+                    subtitle: 'Recon Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time you score VP from this op.',
+                        '<b>MISSION ACTION - RETRIEVE (1 APL):</b>',
+                        '▶ If the active operative controls an objective marker that hasn\'t been searched by friendly operatives, that operative is now carrying one of your Retrieval mission markers and that objective marker has been searched by friendly operatives. Friendly operatives can perform the Pick Up Marker action on your Retrieval mission markers.',
+                        '◆ An operative cannot perform this action during the first turning point, or while within control range of an enemy operative, or if it\'s already carrying a marker.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• The first time each objective marker is searched by friendly operatives, you score 1VP.',
+                        '• At the end of the battle, for each of your Retrieval mission markers friendly operatives are carrying, you score 1VP.'
+                    ]
+                },
+                {
+                    id: 'tac_rec_scout_enemy_movement',
+                    category: 'Tac Ops',
+                    archetype: 'Recon',
+                    title: 'Scout Enemy Movement',
+                    subtitle: 'Recon Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time a friendly operative performs the Scout action.',
+                        '<b>MISSION ACTION - SCOUT (1 APL):</b>',
+                        '▶ Select one ready enemy operative visible to and more than 6" from the active operative. That enemy operative is now monitored until the Ready step of the next Strategy phase.',
+                        '◆ An operative cannot perform this action while it has an Engage order, during the first turning point, or while within control range of an enemy operative.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first, for each monitored enemy operative that\'s visible to friendly operatives, you score 1VP. Note that it doesn\'t have to be a friendly operative that performed the Scout action.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                }
+            ],
+            'Seek & Destroy': [
+                {
+                    id: 'tac_sd_sweep_and_clear',
+                    category: 'Tac Ops',
+                    archetype: 'Seek & Destroy',
+                    title: 'Sweep & Clear',
+                    subtitle: 'Seek & Destroy Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time an enemy operative is incapacitated while contesting an objective marker, or the first time a friendly operative performs the Clear action (whichever comes first).',
+                        '<b>ADDITIONAL RULES:</b> When an enemy operative that contests an objective marker is incapacitated, that objective marker is swept until the Ready step of the next Strategy phase.',
+                        '<b>MISSION ACTION - CLEAR (1 APL):</b>',
+                        '▶ An objective marker the active operative controls is cleared for the turning point.',
+                        '◆ An operative cannot perform this action during the first turning point, or while within control range of an enemy operative.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of each turning point after the first, if the centre or your opponent\'s objective marker is cleared and enemy operatives do not contest that marker, you score 1VP. If that marker is also swept, you score 2VP instead.',
+                        '• If friendly operatives control an objective marker that is swept, you score 1VP.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                },
+                {
+                    id: 'tac_sd_dominate',
+                    category: 'Tac Ops',
+                    archetype: 'Seek & Destroy',
+                    title: 'Dominate',
+                    subtitle: 'Seek & Destroy Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time an enemy operative is incapacitated by a friendly operative.',
+                        '<b>ADDITIONAL RULES:</b> Each time a friendly operative incapacitates an enemy operative, that friendly operative gains one of your Dominate tokens, or two of your Dominate tokens if that enemy operative had a Wounds stat of 13 or more.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• At the end of the third and fourth turning point, you can remove Dominate tokens from friendly operatives that are in the killzone and aren\'t incapacitated. For each you remove, you score 1VP.',
+                        '• You cannot score more than 3VP from this op per turning point.'
+                    ]
+                },
+                {
+                    id: 'tac_sd_rout',
+                    category: 'Tac Ops',
+                    archetype: 'Seek & Destroy',
+                    title: 'Rout',
+                    subtitle: 'Seek & Destroy Tac Op',
+                    rules: [
+                        '<b>REVEAL:</b> The first time you score VP from this op.',
+                        '<b>VICTORY POINTS:</b>',
+                        '• Whenever a friendly operative incapacitates an enemy operative, if that friendly operative is within 6" of your opponent\'s drop zone, you score 1VP; if this is true and that enemy operative had a Wounds stat of 12 or more, you score 2VP instead.',
+                        '• You cannot score more than 2VP from this op per turning point.'
+                    ]
+                }
+            ]
+        };
+
+        // FIXED CATEGORY: CRIT OPS
+        const critOps = [
+            { 
+                id: 'crit_secure', 
+                category: 'Crit Ops', 
+                title: '1. Secure', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>MISSION ACTION - SECURE (1AP):</b>',
+                    '▶ One objective marker the active operative controls is secured by your kill team until the enemy kill team secures that objective marker.',
+                    '◆ An operative cannot perform this action during the first turning point, or while within control range of an enemy operative.',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point after the first:',
+                    '• If any objective markers are secured by your kill team, you score 1VP.',
+                    '• If more objective markers are secured by your kill team than your opponent\'s kill team, you score 1VP.'
+                ] 
+            },
+            { 
+                id: 'crit_loot', 
+                category: 'Crit Ops', 
+                title: '2. Loot', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>MISSION ACTION - LOOT (1AP):</b>',
+                    '▶ One objective marker the active operative controls is looted.',
+                    '◆ An operative cannot perform this action during the first turning point, while within control range of an enemy operative, or if that objective marker has already been looted during this turning point.',
+                    '<b>VICTORY POINTS:</b> Whenever a friendly operative performs the Loot action, you score 1VP (to a maximum of 2VP per turning point).'
+                ] 
+            },
+            { 
+                id: 'crit_transmission', 
+                category: 'Crit Ops', 
+                title: '3. Transmission', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>MISSION ACTION - INITIATE TRANSMISSION (1AP):</b>',
+                    '▶ One objective marker the active operative controls is transmitting until the start of next turning point.',
+                    '◆ An operative cannot perform this action during the first turning point.',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point after the first:',
+                    '• If friendly operatives control any transmitting objective markers, you score 1VP.',
+                    '• If friendly operatives control more transmitting objective markers than enemy operatives do, score 1VP.'
+                ] 
+            },
+            { 
+                id: 'crit_orb', 
+                category: 'Crit Ops', 
+                title: '4. Orb', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>ADDITIONAL RULES:</b> At the start of the battle, the centre objective has the Orb token.',
+                    '<b>MISSION ACTION - MOVE ORB (1AP):</b>',
+                    '▶ If the active operative controls the objective marker that has the Orb token, move the token as follows:',
+                    '• If the centre objective marker has it, move it to either player\'s objective marker (your choice).',
+                    '• If a player\'s objective marker has it, move it to the centre objective marker.',
+                    '◆ An operative cannot perform this action during the first turning point, while within control range of an enemy operative, or if it doesn\'t control the objective marker that has the Orb token.',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point after the first, for each objective marker that friendly operatives control that doesn\'t have the Orb token, you score 1VP.'
+                ] 
+            },
+            { 
+                id: 'crit_stake_claim', 
+                category: 'Crit Ops', 
+                title: '5. Stake Claim', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>ADDITIONAL RULES:</b> At the start of the Gambit step of each Strategy phase after the first, starting with the player with initiative, each player must select both one objective marker and one of the following claims for that turning point:',
+                    '• Friendly operatives will control that objective marker at the end of this turning point.',
+                    '• Enemy operatives won\'t contest that objective marker at the end of this turning point.',
+                    'Each player cannot select each objective marker more than once per battle (so they must select each objective marker once during the battle).',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point:',
+                    '• If friendly operatives control more objective markers than enemy operatives do, you score 1VP.',
+                    '• If your selected claim is true, you score 1VP.'
+                ] 
+            },
+            { 
+                id: 'crit_energy_cells', 
+                category: 'Crit Ops', 
+                title: '6. Energy Cells', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>ADDITIONAL RULES:</b> Operatives can perform the Pick Up Marker action upon each objective marker in the following turning points:',
+                    '• 2, but you must spend an additional 2AP (that action cannot be free and its AP cannot be reduced).',
+                    '• 3, but you must spend an additional 1AP (that action cannot be free and its AP cannot be reduced).',
+                    '• 4 (as normal)',
+                    'Whenever an operative is carrying an objective marker, that operative cannot be removed and set up again more than 6" away.',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point, if friendly operatives control more objective markers than enemy operatives do, you score 1VP. At the end of the battle, for each objective marker friendly operatives are carrying, you score 1VP.'
+                ] 
+            },
+            { 
+                id: 'crit_download', 
+                category: 'Crit Ops', 
+                title: '7. Download', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>MISSION ACTION - DOWNLOAD (1AP):</b>',
+                    '▶ One centre or opponent\'s objective marker the active operative controls is downloaded.',
+                    '◆ An operative cannot perform this action during the first turning point, while within control range of an enemy operative, or if that objective marker has already been downloaded during the battle.',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point after the first, if friendly operatives control more objective markers than enemy operatives do, ignore downloaded objective markers when determining this.',
+                    'Whenever a friendly operative perform the Download action during the third turning point, you score 1VP.',
+                    'Whenever a friendly operative perform the Download action during the fourth turning point, you score 2VP.'
+                ] 
+            },
+            { 
+                id: 'crit_data', 
+                category: 'Crit Ops', 
+                title: '8. Data', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>MISSION ACTIONS:</b>',
+                    '<b>COMPILE DATA (1AP):</b>',
+                    '▶ One objective marker the active operative controls gains 1 Data point (use a die as a token to track the points).',
+                    '◆ An operative cannot perform this action during the first turning point, while within control range of an enemy operative, or if that objective marker has already gained a Data point during this turning point.',
+                    '<b>SEND DATA (1AP):</b>',
+                    '▶ Remove all Data points from an objective marker the active operative controls.',
+                    '◆ An operative cannot perform this action during the first, second or third turning point, while within control range of an enemy operative, or if that objective marker doesn\'t have any Data points to remove.',
+                    '<b>VICTORY POINTS:</b> At the end of the second and third turning point, if friendly operatives have performed more Compile Data actions during that turning point than enemy operatives, you score 1VP.',
+                    'Whenever a friendly operatives performs the Send Data action, you score VP equal to the number of Data point removed.'
+                ] 
+            },
+            { 
+                id: 'crit_reboot', 
+                category: 'Crit Ops', 
+                title: '9. Reboot', 
+                subtitle: 'Crit Op', 
+                rules: [
+                    '<b>ADDITIONAL RULES:</b> When setting up the battle, after setting up objective markers, number each objective marker 1-3. At the start of the Gambit step for each Strategy phase, each player secretly selects one objective marker by placing a number of dice in their hand that corresponds to the objective marker\'s number. Then they reveal their selections simultaneously. If both players selected the same one, that objective marker is inert during this turning point. If not, the objective marker that neither player selected is inert during this turning point.',
+                    '<b>MISSION ACTION - REBOOT (2AP):</b>',
+                    '▶ One inert objective marker that active operative controls is no longer inert.',
+                    '◆ An operative cannot perform this action during the first turning point, or while within control range of an enemy operative.',
+                    '<b>VICTORY POINTS:</b> At the end of each turning point after the first, for each objective marker friendly operatives control, you score 1VP. Ignore inert objective markers when determining this.'
+                ] 
+            }
+        ];
+
+        // HARDCODED UNIVERSAL EQUIPMENT
+        const universalEquipment = [
+            { id: 'eq_ammo_cache', category: 'Universal Equipment', title: 'Ammo Cache (1x)', subtitle: 'Equipment', rules: ['Before the battle, you can set up one of your Ammo Cache markers wholly within your territory. Friendly operatives can perform the following mission action:', '<b>AMMO RESUPPLY (0AP):</b> One of your Ammo Cache markers the active operative controls is used during this turning point. Until the start of the next turning point, whenever this operative is shooting with a weapon from its datacard, you can re-roll one of your attack dice.'] },
+            { id: 'eq_razor_wire', category: 'Universal Equipment', title: 'Razor Wire (1x)', subtitle: 'Equipment', rules: ['Razor wire is Exposed and Obstructing terrain. Before the battle, you can set it up wholly within your territory, on the killzone floor and more than 2" from other equipment terrain features, access points and Accessible terrain.', '<b>Obstructing:</b> Whenever an operative would cross over this terrain feature within 1" of it, treat the distance as an additional 1".'] },
+            { id: 'eq_comms_device', category: 'Universal Equipment', title: 'Comms Device (1x)', subtitle: 'Equipment', rules: ['Before the battle, you can set up one of your Comms Device markers wholly within your territory. While a friendly operative controls this marker, add 3" to the distance requirements of its SUPPORT rules that refer to friendly operatives.'] },
+            { id: 'eq_mines', category: 'Universal Equipment', title: 'Mines (1x)', subtitle: 'Equipment', rules: ['Before the battle, you can set up one of your Mines markers wholly within your territory and more than 2" from other markers, access points and Accessible terrain. The first time that marker is within an operative\'s control range, remove that marker and inflict D3+3 damage on that operative.'] },
+            { id: 'eq_light_barricades', category: 'Universal Equipment', title: 'Light Barricades (2x)', subtitle: 'Equipment', rules: ['Light barricades are Light terrain, except the feet, which are Insignificant and Exposed. Before the battle, you can set up any of them wholly within your territory, on the killzone floor and more than 2" from other equipment terrain.'] },
+            { id: 'eq_heavy_barricade', category: 'Universal Equipment', title: 'Heavy Barricade (1x)', subtitle: 'Equipment', rules: ['A heavy barricade is Heavy terrain. Before the battle, you can set it up wholly within 4" of your drop zone, on the killzone floor and more than 2" from other equipment terrain features, access points and Accessible terrain.'] },
+            { id: 'eq_ladders', category: 'Universal Equipment', title: 'Ladders (2x)', subtitle: 'Equipment', rules: ['Ladders are Exposed terrain. Set up wholly within territory, upright against terrain at least 2" tall. An operative can move through ladders as if they aren\'t there (but cannot finish on them), or climb them. Once per action, whenever an operative is climbing this terrain feature, treat the vertical distance as 1".'] },
+            { id: 'eq_portable_barricade', category: 'Universal Equipment', title: 'Portable Barricade (1x)', subtitle: 'Equipment', rules: ['Light, Protective and Portable terrain. Protective: While an operative is in cover from this terrain feature, improve its Save stat by 1 (to max 2+).', 'Portable: Only provides cover while an operative is connected to it and if the shield is intervening. Operatives connected to the inside can perform <b>MOVE WITH BARRICADE (1AP)</b>: Move no more than Move stat minus 2". Before move, remove barricade. After move, set it up connected again.'] },
+            { id: 'eq_utility_grenades', category: 'Universal Equipment', title: 'Utility Grenades', subtitle: 'Equipment', rules: ['Select two utility grenades (2 smoke, 2 stun, or 1 of each).', '<b>STUN GRENADE (1AP):</b> Select one enemy operative visible and within 6". That operative and each other within 1" takes a stun test (Roll D6: on 3+, subtract 1 from APL stat until end of next activation, or a 2+ if it’s a valid target to this operative).', '<b>SMOKE GRENADE (1AP):</b> Place marker within 6". Creates area of smoke 1" horizontally and unlimited height vertically. Operatives wholly within are obscured to operatives more than 2" from it, and vice versa. Ignore Piercing weapon rule when shooting into smoke unless within 2".'] },
+            { id: 'eq_explosive_grenades', category: 'Universal Equipment', title: 'Explosive Grenades', subtitle: 'Equipment', weapons: [ { name: 'Frag grenade', atk: '4', hit: '4+', dmg: '2/4', rules: 'Range 6", Blast 2", Saturate' }, { name: 'Krak grenade', atk: '4', hit: '4+', dmg: '4/5', rules: 'Range 6", Piercing 1, Saturate' } ], rules: ['Select two explosive grenades (2 frag, 2 krak, or 1 of each). Each selection is a ranged weapon your operatives can use, but your kill team can only use that weapon a total number of times during the battle equal to your selection.'] }
+        ];
+
+        // KILL OP MATRIX LOGIC
+        const killOpMatrix = {
+            5: [1, 2, 3, 4, 5],
+            6: [1, 2, 4, 5, 6],
+            7: [1, 3, 4, 6, 7],
+            8: [2, 3, 5, 6, 8],
+            9: [2, 4, 5, 7, 9],
+            10: [2, 4, 6, 8, 10],
+            11: [2, 4, 7, 9, 11],
+            12: [2, 5, 7, 10, 12],
+            13: [3, 5, 8, 10, 13],
+            14: [3, 6, 8, 11, 14]
+        };
+
+        // ZOOM SCALING (Default set to 75% for zoomed-out view)
+        let currentZoom = 75;
+        function adjustZoom(amount) {
+            currentZoom += amount;
+            if (currentZoom < 50) currentZoom = 50; 
+            if (currentZoom > 140) currentZoom = 140;
+            document.documentElement.style.fontSize = currentZoom + '%';
+        }
+
+        // MATCH TRACKER STATE & STORAGE
+        const TRACKER_STORAGE_KEY = 'kt_dashboard_match_tracker_v1';
+        let turnValue = 1;
+        let playerCount = 2; // Defaults to 2
+        const playerState = {};
+        const BASE_COLUMN_WIDTH = 125; 
+        const TRACKER_PADDING = 20;
+        let resetArmed = false;
+        let resetArmTimer = null;
+
+        // TRACKER FIELDS CONFIGURATION
+        const trackerFields = [
+            { id: 'crit', label: 'Crit Op', canDouble: true },
+            { id: 'tac', label: 'Tac Op', canDouble: true },
+            { id: 'kill', label: 'Kill Op', canDouble: true }, 
+            { id: 'total', label: 'Total', isTotal: true },
+            { id: 'cp', label: 'CP', isAccent: true },
+            { id: 'ap1', label: 'AP 1' },
+            { id: 'ap2', label: 'AP 2' }
+        ];
+
+        const initiativeBonusFields = [
+            { key: 'initReroll', label: 'Initiative Reroll' },
+            { key: 'initPlus1', label: 'Initiative +1' },
+            { key: 'initPlus2', label: 'Initiative +2' },
+            { key: 'initPlus3', label: 'Initiative +3' },
+            { key: 'initPlus4', label: 'Initiative +4' }
+        ];
+
+        function createDefaultPlayerState(playerNum) {
+            return {
+                name: `Player ${playerNum}`,
+                crit: 0,
+                tac: 0,
+                kill: 0,
+                killOpBonus: false,
+                cp: 0,
+                ap1: 0,
+                ap2: 0,
+                initReroll: false,
+                initPlus1: false,
+                initPlus2: false,
+                initPlus3: false,
+                initPlus4: false,
+                doubledOp: null,
+                enemyOps: 10,
+                enemyKills: 0
+            };
+        }
+
+        function saveTrackerState() {
+            try {
+                const payload = {
+                    turnValue,
+                    playerCount,
+                    playerState
+                };
+                localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn("Unable to save match tracker state:", err);
+            }
+        }
+
+        function loadTrackerState() {
+            try {
+                const raw = localStorage.getItem(TRACKER_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return false;
+
+                if (typeof parsed.turnValue === 'number') {
+                    turnValue = Math.min(4, Math.max(1, parsed.turnValue));
+                }
+                if (typeof parsed.playerCount === 'number' && parsed.playerCount >= 2) {
+                    playerCount = parsed.playerCount;
+                }
+
+                for (let i = 1; i <= playerCount; i++) {
+                    const defaults = createDefaultPlayerState(i);
+                    const savedPlayer = parsed.playerState && parsed.playerState[i] ? parsed.playerState[i] : {};
+                    const rawName = typeof savedPlayer.name === 'string' ? savedPlayer.name.slice(0, 8) : defaults.name;
+                    playerState[i] = {
+                        ...defaults,
+                        ...savedPlayer,
+                        name: rawName
+                    };
+                }
+                return true;
+            } catch (err) {
+                console.warn("Unable to load match tracker state:", err);
+                return false;
+            }
+        }
+
+        function setResetArmed(armed) {
+            resetArmed = armed;
+            if (resetArmTimer) {
+                clearTimeout(resetArmTimer);
+                resetArmTimer = null;
+            }
+
+            const btn = document.getElementById('resetMatchBtn');
+            if (!btn) return;
+
+            if (armed) {
+                btn.textContent = 'Confirm?';
+                btn.classList.add('armed');
+                resetArmTimer = setTimeout(() => {
+                    setResetArmed(false);
+                }, 3000);
+            } else {
+                btn.textContent = 'Reset';
+                btn.classList.remove('armed');
+            }
+        }
+
+        function handleResetClick() {
+            if (!resetArmed) {
+                setResetArmed(true);
+                return;
+            }
+            resetMatchTracker();
+        }
+
+        function resetMatchTracker() {
+            setResetArmed(false);
+            turnValue = 1;
+            playerCount = 2;
+            Object.keys(playerState).forEach(k => delete playerState[k]);
+            initPlayers(playerCount);
+            document.getElementById('val-turn').innerText = turnValue;
+            updateLayout();
+            renderPlayers();
+            updateButtonVisibility();
+            saveTrackerState();
+        }
+
+        function updatePlayerName(playerNum, rawValue) {
+            if (!playerState[playerNum]) return;
+            playerState[playerNum].name = String(rawValue || '').slice(0, 8);
+            saveTrackerState();
+        }
+
+        function normalizeArchetype(raw) {
+            const cleaned = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (cleaned === 'recon') return 'Recon';
+            if (cleaned === 'seek & destroy' || cleaned === 'seek and destroy') return 'Seek & Destroy';
+            if (cleaned === 'security') return 'Security';
+            if (cleaned === 'infiltration') return 'Infiltration';
+            return null;
+        }
+
+        function getActiveArchetypesForNav() {
+            const normalized = (activeFactionArchetypes || [])
+                .map(normalizeArchetype)
+                .filter(Boolean);
+            const unique = [...new Set(normalized)];
+            if (unique.length > 0) return unique;
+            return ['Recon', 'Seek & Destroy', 'Security', 'Infiltration'];
+        }
+
+        function getActiveFactionTacOps() {
+            const archs = getActiveArchetypesForNav();
+            return archs.flatMap(arch => tacOpsCatalog[arch] || []);
+        }
+
+        function getOperativeSelectionRecord() {
+            if (!activeFactionName) return null;
+            const lines = Array.isArray(activeFactionOperativeSelection) && activeFactionOperativeSelection.length > 0
+                ? activeFactionOperativeSelection
+                : ['No Operative Selection rules recorded for this faction yet. Re-run the PDF converter to extract Operative Selection.'];
+            return {
+                id: 'faction_operative_selection',
+                category: 'Operative Selection',
+                title: 'Operative Selection',
+                subtitle: activeFactionName,
+                rules: lines
+            };
+        }
+
+        // Helper to retrieve record across operative selection, database, active Tac Ops, universalEquipment, and critOps arrays
+        function getRecordById(id) {
+            if (id === 'faction_operative_selection') {
+                return getOperativeSelectionRecord();
+            }
+            let record = rulesDatabase.find(i => i.id === id);
+            if (!record) {
+                record = getActiveFactionTacOps().find(i => i.id === id);
+            }
+            if (!record) {
+                record = universalEquipment.find(i => i.id === id);
+            }
+            if (!record) {
+                record = critOps.find(i => i.id === id);
+            }
+            return record;
+        }
+
+        // --- INIT ---
+        window.onload = async function() {
+            loadCheckpointsState();
+            applyCheckpointsCollapseState();
+            renderCheckpoints();
+
+            const loaded = loadTrackerState();
+            if (!loaded) {
+                initPlayers(playerCount);
+            }
+            document.getElementById('val-turn').innerText = turnValue;
+            updateLayout();
+            renderPlayers();
+            updateButtonVisibility();
+            saveTrackerState();
+            await fetchFactionList();
+        };
+
+        // --- WOUND TRACKER FUNCTIONS ---
+        function addWoundTracker(event, recordId) {
+            event.stopPropagation(); 
+            const record = getRecordById(recordId);
+            if (!record) return;
+
+            let defaultWounds = 10;
+            if (record.stats && record.stats.Wounds) {
+                const parsed = parseInt(record.stats.Wounds, 10);
+                if (!isNaN(parsed)) defaultWounds = parsed;
+            }
+
+            const existingCount = rosterTrackers.filter(t => t.sourceId === recordId).length;
+            const uniqueIndex = existingCount + 1;
+
+            const newTracker = {
+                id: 'track_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                sourceId: recordId,
+                title: `${record.title} #${uniqueIndex}`,
+                currentWounds: defaultWounds
+            };
+
+            rosterTrackers.push(newTracker);
+            renderNav();
+        }
+
+        function updateTrackerWounds(event, trackerId, change) {
+            event.stopPropagation();
+            const tracker = rosterTrackers.find(t => t.id === trackerId);
+            if (!tracker) return;
+
+            tracker.currentWounds += change;
+            if (tracker.currentWounds < 0) tracker.currentWounds = 0;
+            renderNav();
+        }
+
+        function removeWoundTracker(event, trackerId) {
+            event.stopPropagation();
+            rosterTrackers = rosterTrackers.filter(t => t.id !== trackerId);
+            renderNav();
+        }
+
+        // --- MATCH TRACKER FUNCTIONS ---
+        function initPlayers(count) {
+            for (let i = 1; i <= count; i++) {
+                if (!playerState[i]) {
+                    playerState[i] = createDefaultPlayerState(i);
+                }
+            }
+        }
+
+        function toggleInitiativeBonus(playerNum, key) {
+            playerState[playerNum][key] = !playerState[playerNum][key];
+            renderPlayers();
+            saveTrackerState();
+        }
+
+        function getEffectiveOpValue(playerNum, fieldId) {
+            const p = playerState[playerNum];
+            if (fieldId === 'kill') {
+                return p.kill + (p.killOpBonus ? 1 : 0);
+            }
+            return p[fieldId];
+        }
+
+        function updateLayout() {
+            const newWidth = (playerCount * BASE_COLUMN_WIDTH) + TRACKER_PADDING;
+            document.documentElement.style.setProperty('--tracker-width', `${newWidth}px`);
+            document.getElementById('playersGrid').style.gridTemplateColumns = `repeat(${playerCount}, 1fr)`;
+        }
+
+        function toggleTracker() {
+            const tracker = document.getElementById('scoreTracker');
+            const btn = document.getElementById('trackerBtn');
+            tracker.classList.toggle('collapsed');
+            
+            if (tracker.classList.contains('collapsed')) {
+                btn.innerText = '◀';
+            } else {
+                btn.innerText = '▶';
+            }
+        }
+
+        function updateTurn(change) {
+            const prevTurn = turnValue;
+            turnValue += change;
+            if (turnValue < 1) turnValue = 1;
+            if (turnValue > 4) turnValue = 4;
+            document.getElementById('val-turn').innerText = turnValue;
+            saveTrackerState();
+
+            if (turnValue !== prevTurn) {
+                clearGameCheckpoints();
+            }
+        }
+
+        function getPlayerTotal(playerNum) {
+            const p = playerState[playerNum];
+            const critVal = getEffectiveOpValue(playerNum, 'crit');
+            const tacVal = getEffectiveOpValue(playerNum, 'tac');
+            const killVal = getEffectiveOpValue(playerNum, 'kill');
+            let total = critVal + tacVal + killVal;
+            
+            if (p.doubledOp) {
+                const primaryBase = getEffectiveOpValue(playerNum, p.doubledOp);
+                total += Math.ceil(primaryBase * 0.5);
+            }
+            return total;
+        }
+
+        function updatePlayerVal(playerNum, fieldId, change) {
+            let newVal = playerState[playerNum][fieldId] + change;
+            if (newVal < 0) newVal = 0;
+            playerState[playerNum][fieldId] = newVal;
+            
+            renderPlayers();
+            saveTrackerState();
+        }
+
+        function toggleKillOpBonus(playerNum) {
+            playerState[playerNum].killOpBonus = !playerState[playerNum].killOpBonus;
+            renderPlayers();
+            saveTrackerState();
+        }
+
+        function updateAutoKill(playerNum, type, change) {
+            let p = playerState[playerNum];
+            
+            if (type === 'enemyOps') {
+                p.enemyOps += change;
+                if (p.enemyOps < 5) p.enemyOps = 5;
+                if (p.enemyOps > 14) p.enemyOps = 14;
+            } else if (type === 'enemyKills') {
+                p.enemyKills += change;
+                if (p.enemyKills < 0) p.enemyKills = 0;
+                if (p.enemyKills > p.enemyOps) p.enemyKills = p.enemyOps; 
+            }
+            
+            const thresholds = killOpMatrix[p.enemyOps];
+            let grade = 0;
+            for (let i = 0; i < 5; i++) {
+                if (p.enemyKills >= thresholds[i]) {
+                    grade = i + 1;
+                }
+            }
+            p.kill = grade;
+            
+            renderPlayers();
+            saveTrackerState();
+        }
+
+        function toggleDouble(playerNum, fieldId) {
+            if (playerState[playerNum].doubledOp === fieldId) {
+                playerState[playerNum].doubledOp = null; 
+            } else {
+                playerState[playerNum].doubledOp = fieldId; 
+            }
+            renderPlayers();
+            saveTrackerState();
+        }
+
+        function addPlayer() {
+            playerCount++;
+            initPlayers(playerCount);
+            updateLayout();
+            renderPlayers();
+            updateButtonVisibility();
+            saveTrackerState();
+            
+            const tracker = document.getElementById('scoreTracker');
+            if (tracker.classList.contains('collapsed')) {
+                toggleTracker();
+            }
+        }
+
+        function removePlayer() {
+            if (playerCount > 2) {
+                delete playerState[playerCount];
+                playerCount--;
+                updateLayout();
+                renderPlayers();
+                updateButtonVisibility();
+                saveTrackerState();
+            }
+        }
+
+        function updateButtonVisibility() {
+            const removeBtn = document.getElementById('removePlayerBtn');
+            if (playerCount > 2) {
+                removeBtn.style.display = 'flex';
+            } else {
+                removeBtn.style.display = 'none';
+            }
+        }
+
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderPlayers() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= playerCount; i++) {
+                const currentName = escapeAttr(playerState[i].name ?? `Player ${i}`);
+                let colHtml = `
+                <div class="player-col">
+                    <input
+                        type="text"
+                        class="player-title-input"
+                        maxlength="8"
+                        value="${currentName}"
+                        aria-label="Player ${i} name (max 8 characters)"
+                        title="Edit player name (up to 8 characters)"
+                        oninput="updatePlayerName(${i}, this.value)"
+                    />`;
+                
+                trackerFields.forEach(field => {
+                    if (field.isTotal) {
+                        colHtml += `
+                        <div class="counter-box total-box">
+                            <span class="field-label">${field.label}</span>
+                            <div class="counter-val" id="val-p${i}-total" style="padding: 4px 0; font-size: 1.8rem; color: #fff;">
+                                ${getPlayerTotal(i)}
+                            </div>
+                        </div>`;
+                    } else if (field.id === 'kill') {
+                        const isDoubled = playerState[i].doubledOp === field.id;
+                        const doubledClass = isDoubled ? 'doubled' : '';
+                        const hasBonus = Boolean(playerState[i].killOpBonus);
+                        const displayedKill = getEffectiveOpValue(i, 'kill');
+                        
+                        let labelHtml = `<span class="field-label clickable" onclick="toggleDouble(${i}, '${field.id}')" title="Click to select as Primary (+50% points)">
+                            ${field.label} ${isDoubled ? '<span class="dbl-badge">+50%</span>' : ''}
+                        </span>`;
+
+                        colHtml += `
+                        <div style="display: flex; gap: 4px; margin-bottom: 2px;">
+                            <div class="counter-box" style="flex:1; padding: 2px; min-width:0;">
+                                <span class="field-label" style="font-size: 0.6rem; letter-spacing: 0;">Enemy Ops</span>
+                                <div class="counter-controls" style="justify-content: center; gap: 2px; padding: 0;">
+                                    <button class="btn-inc" style="min-width: 16px; min-height: 20px; font-size: 0.7rem;" onclick="updateAutoKill(${i}, 'enemyOps', -1)">◀</button>
+                                    <span class="counter-val" style="font-size: 1rem; min-width: 14px;">${playerState[i].enemyOps}</span>
+                                    <button class="btn-inc" style="min-width: 16px; min-height: 20px; font-size: 0.7rem;" onclick="updateAutoKill(${i}, 'enemyOps', 1)">▶</button>
+                                </div>
+                            </div>
+                            <div class="counter-box" style="flex:1; padding: 2px; min-width:0;">
+                                <span class="field-label" style="font-size: 0.6rem; letter-spacing: 0;">Kills</span>
+                                <div class="counter-controls" style="justify-content: center; gap: 2px; padding: 0;">
+                                    <button class="btn-inc" style="min-width: 16px; min-height: 20px; font-size: 0.7rem;" onclick="updateAutoKill(${i}, 'enemyKills', -1)">◀</button>
+                                    <span class="counter-val" style="font-size: 1rem; min-width: 14px;">${playerState[i].enemyKills}</span>
+                                    <button class="btn-inc" style="min-width: 16px; min-height: 20px; font-size: 0.7rem;" onclick="updateAutoKill(${i}, 'enemyKills', 1)">▶</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="counter-box ${doubledClass}">
+                            ${labelHtml}
+                            <div class="counter-val" id="val-p${i}-${field.id}" style="padding: 4px 0;">${displayedKill}</div>
+                            <button class="kill-bonus-btn ${hasBonus ? 'active' : ''}" onclick="toggleKillOpBonus(${i})" title="Toggle +1 Kill Op for winning Kill Op">
+                                ${hasBonus ? '+1 Kill Op: ON' : '+1 Kill Op'}
+                            </button>
+                        </div>`;
+                    } else {
+                        const isDoubled = field.canDouble && playerState[i].doubledOp === field.id;
+                        const doubledClass = isDoubled ? 'doubled' : '';
+                        const borderColor = field.isAccent && !isDoubled ? 'border-color: var(--accent-gold);' : '';
+                        
+                        let labelHtml = field.label;
+                        if (field.canDouble) {
+                            labelHtml = `<span class="field-label clickable" onclick="toggleDouble(${i}, '${field.id}')" title="Click to select as Primary (+50% points)">
+                                ${field.label} ${isDoubled ? '<span class="dbl-badge">+50%</span>' : ''}
+                            </span>`;
+                        } else {
+                            labelHtml = `<span class="field-label">${field.label}</span>`;
+                        }
+
+                        colHtml += `
+                        <div class="counter-box ${doubledClass}" style="${borderColor}">
+                            ${labelHtml}
+                            <div class="counter-controls">
+                                <button class="btn-inc" onclick="updatePlayerVal(${i}, '${field.id}', -1)">◀</button>
+                                <span class="counter-val" id="val-p${i}-${field.id}">${playerState[i][field.id]}</span>
+                                <button class="btn-inc" onclick="updatePlayerVal(${i}, '${field.id}', 1)">▶</button>
+                            </div>
+                        </div>`;
+                    }
+                });
+
+                initiativeBonusFields.forEach(initField => {
+                    const isSelected = Boolean(playerState[i][initField.key]);
+                    colHtml += `
+                    <button
+                        type="button"
+                        class="init-toggle-box ${isSelected ? 'selected' : ''}"
+                        aria-pressed="${isSelected}"
+                        onclick="toggleInitiativeBonus(${i}, '${initField.key}')"
+                    >
+                        ${initField.label}
+                    </button>`;
+                });
+
+                colHtml += `</div>`;
+                grid.innerHTML += colHtml;
+            }
+        }
+
+        // --- DASHBOARD FUNCTIONS ---
+        function toggleDrawer() {
+            document.getElementById('rightSidebar').classList.toggle('open');
+            document.getElementById('drawerOverlay').classList.toggle('open');
+        }
+
+        async function fetchFactionList() {
+            try {
+                const response = await fetch('factions.json');
+                const data = await response.json();
+                
+                const dropdown = document.getElementById('factionDropdown');
+                dropdown.innerHTML = '<option value="" disabled selected>Select Kill Team</option>';
+
+                for (const item of data.factions) {
+                    try {
+                        const res = await fetch(item.path);
+                        if (!res.ok) continue;
+                        const factionData = await res.json();
+                        
+                        if (factionData.factionName && factionData.rules) {
+                            allFactions[factionData.factionName] = factionData.rules;
+                            factionArchetypesMap[factionData.factionName] = Array.isArray(factionData.archetypes)
+                                ? factionData.archetypes
+                                : [];
+                            factionOperativeSelectionMap[factionData.factionName] = Array.isArray(factionData.operativeSelection)
+                                ? factionData.operativeSelection
+                                : [];
+                        }
+                    } catch (err) {
+                        console.warn("Failed to load faction file:", item.path, err);
+                    }
+                }
+
+                const names = Object.keys(allFactions).sort((a, b) =>
+                    a.localeCompare(b, undefined, { sensitivity: 'base' })
+                );
+
+                for (const name of names) {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.text = name;
+                    dropdown.appendChild(opt);
+                }
+
+                if (names.length > 0) {
+                    switchFaction(names[0]);
+                } else {
+                    renderEmptyState();
+                }
+            } catch (error) {
+                console.error("Error loading factions from repository:", error);
+                document.getElementById('mainContent').innerHTML = `
+                <div class="empty-state">
+                    <h2>Failed to Load Factions</h2>
+                    <p>Make sure your 'factions.json' and subfolder files are correctly configured and uploaded to GitHub.</p>
+                </div>`;
+            }
+        }
+
+        function switchFaction(name) {
+            if (!allFactions[name]) return;
+            
+            activeFactionName = name;
+            activeFactionArchetypes = factionArchetypesMap[name] || [];
+            activeFactionOperativeSelection = factionOperativeSelectionMap[name] || [];
+            rulesDatabase = allFactions[name];
+            pinnedIds = []; 
+            rosterTrackers = []; 
+            selectedId = 'faction_operative_selection';
+            
+            document.getElementById('factionDropdown').value = name;
+            renderNav();
+            renderMainContent();
+            renderPinned();
+            
+            document.getElementById('rightSidebar').classList.remove('open');
+            document.getElementById('drawerOverlay').classList.remove('open');
+        }
+
+        function renderEmptyState() {
+            document.getElementById('navList').innerHTML = '';
+            document.getElementById('pinnedList').innerHTML = '<div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:20px;">No cards pinned yet.</div>';
+            document.getElementById('pinCount').innerText = '0 / 8';
+            document.getElementById('btnPinCount').innerText = '0';
+            document.getElementById('mainContent').innerHTML = `
+            <div class="empty-state">
+                <h2>No Kill Teams Found</h2>
+                <p style="margin-top: 10px;">Check your factions.json configuration on GitHub.</p>
+            </div>`;
+        }
+
+        function renderNav() {
+            const navList = document.getElementById('navList');
+            navList.innerHTML = '';
+            if (rulesDatabase.length === 0) return;
+
+            // Very First Section: Operative Selection
+            const opSelRecord = getOperativeSelectionRecord();
+            if (opSelRecord) {
+                const opSelHeaderRow = document.createElement('div');
+                opSelHeaderRow.className = 'category-header-row';
+                opSelHeaderRow.innerHTML = `<span class="category-title">Operative Selection</span>`;
+                navList.appendChild(opSelHeaderRow);
+
+                const opSelNavItem = document.createElement('div');
+                opSelNavItem.className = `nav-item ${opSelRecord.id === selectedId ? 'active' : ''}`;
+                opSelNavItem.setAttribute('data-title', 'operative selection roster kill team');
+                opSelNavItem.innerHTML = `<div class="nav-item-content"><span>Operative Selection</span></div>`;
+                opSelNavItem.onclick = () => selectRecord(opSelRecord.id);
+                navList.appendChild(opSelNavItem);
+            }
+
+            const categories = [...new Set(rulesDatabase.map(item => item.category))];
+
+            categories.forEach(cat => {
+                const catHeaderRow = document.createElement('div');
+                catHeaderRow.className = 'category-header-row';
+                
+                const trackHeader = cat === 'Operatives' ? '<span class="category-track-header">Track</span>' : '';
+                
+                catHeaderRow.innerHTML = `
+                    <span class="category-title">${cat}</span>
+                    ${trackHeader}
+                `;
+                navList.appendChild(catHeaderRow);
+
+                const items = rulesDatabase.filter(item => item.category === cat);
+                items.forEach(item => {
+                    const navItem = document.createElement('div');
+                    navItem.className = `nav-item ${item.id === selectedId ? 'active' : ''}`;
+                    navItem.setAttribute('data-title', item.title.toLowerCase());
+                    
+                    const trackAction = cat === 'Operatives' ? `
+                        <div class="nav-item-actions">
+                            <button class="track-add-btn" onclick="addWoundTracker(event, '${item.id}')" title="Track Wounds">+</button>
+                        </div>
+                    ` : '';
+
+                    navItem.innerHTML = `
+                        <div class="nav-item-content"><span>${item.title}</span></div>
+                        ${trackAction}
+                    `;
+                    navItem.onclick = () => selectRecord(item.id);
+                    navList.appendChild(navItem);
+
+                    if (cat === 'Operatives') {
+                        const activeTrackers = rosterTrackers.filter(t => t.sourceId === item.id);
+                        activeTrackers.forEach(track => {
+                            const subRow = document.createElement('div');
+                            subRow.className = 'nav-tracker-subrow';
+                            
+                            const woundsDisplay = track.currentWounds === 0 
+                                ? `<span class="subrow-val incapacitated">Incapacitated</span>` 
+                                : `<span class="subrow-val">${track.currentWounds}</span>`;
+
+                            subRow.innerHTML = `
+                                <span class="subrow-title" title="${track.title}">${track.title}</span>
+                                <div class="subrow-controls">
+                                    <button class="subrow-btn" onclick="updateTrackerWounds(event, '${track.id}', -1)">-</button>
+                                    ${woundsDisplay}
+                                    <button class="subrow-btn" onclick="updateTrackerWounds(event, '${track.id}', 1)">+</button>
+                                    <button class="subrow-del" onclick="removeWoundTracker(event, '${track.id}')" title="Remove">&times;</button>
+                                </div>
+                            `;
+                            navList.appendChild(subRow);
+                        });
+                    }
+                });
+            });
+
+            // Append Universal Equipment Category
+            const ueHeaderRow = document.createElement('div');
+            ueHeaderRow.className = 'category-header-row';
+            ueHeaderRow.innerHTML = `<span class="category-title">Universal Equipment</span>`;
+            navList.appendChild(ueHeaderRow);
+
+            universalEquipment.forEach(item => {
+                const navItem = document.createElement('div');
+                navItem.className = `nav-item ${item.id === selectedId ? 'active' : ''}`;
+                navItem.setAttribute('data-title', item.title.toLowerCase());
+                navItem.innerHTML = `<div class="nav-item-content"><span>${item.title}</span></div>`;
+                navItem.onclick = () => selectRecord(item.id);
+                navList.appendChild(navItem);
+            });
+
+            // Append Crit Ops Category Below Universal Equipment
+            const critOpsHeaderRow = document.createElement('div');
+            critOpsHeaderRow.className = 'category-header-row';
+            critOpsHeaderRow.innerHTML = `<span class="category-title">Crit Ops</span>`;
+            navList.appendChild(critOpsHeaderRow);
+
+            critOps.forEach(item => {
+                const navItem = document.createElement('div');
+                navItem.className = `nav-item ${item.id === selectedId ? 'active' : ''}`;
+                navItem.setAttribute('data-title', item.title.toLowerCase());
+                navItem.innerHTML = `<div class="nav-item-content"><span>${item.title}</span></div>`;
+                navItem.onclick = () => selectRecord(item.id);
+                navList.appendChild(navItem);
+            });
+
+            // Append Tac Ops Category at the Bottom Below Crit Ops
+            const tacHeaderRow = document.createElement('div');
+            tacHeaderRow.className = 'category-header-row';
+            tacHeaderRow.innerHTML = `<span class="category-title">Tac Ops</span>`;
+            navList.appendChild(tacHeaderRow);
+
+            const activeArchs = getActiveArchetypesForNav();
+            activeArchs.forEach(arch => {
+                const ops = tacOpsCatalog[arch] || [];
+                if (ops.length === 0) return;
+
+                const archSubHeader = document.createElement('div');
+                archSubHeader.className = 'archetype-subheader';
+                archSubHeader.innerText = arch;
+                navList.appendChild(archSubHeader);
+
+                ops.forEach(item => {
+                    const navItem = document.createElement('div');
+                    navItem.className = `nav-item ${item.id === selectedId ? 'active' : ''}`;
+                    navItem.setAttribute('data-title', `${item.title} ${arch}`.toLowerCase());
+                    navItem.innerHTML = `<div class="nav-item-content"><span>${item.title}</span></div>`;
+                    navItem.onclick = () => selectRecord(item.id);
+                    navList.appendChild(navItem);
+                });
+            });
+        }
+
+        function filterNav() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.nav-item');
+            items.forEach(item => {
+                const title = item.getAttribute('data-title');
+                item.style.display = title && title.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function selectRecord(id) {
+            selectedId = id;
+            renderNav();
+            renderMainContent();
+            document.getElementById('rightSidebar').classList.remove('open');
+            document.getElementById('drawerOverlay').classList.remove('open');
+        }
+
+        function renderMainContent() {
+            const main = document.getElementById('mainContent');
+            if (!selectedId) {
+                renderEmptyState();
+                return;
+            }
+
+            const data = getRecordById(selectedId);
+            if (!data) return;
+
+            const isPinned = pinnedIds.includes(data.id);
+            const canPin = pinnedIds.length < 8;
+
+            let statsHtml = '';
+            if (data.stats) {
+                statsHtml = `
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="label">APL</div><div class="value">${data.stats.APL || '-'}</div></div>
+                    <div class="stat-box"><div class="label">MOVE</div><div class="value">${data.stats.Move || '-'}</div></div>
+                    <div class="stat-box"><div class="label">SAVE</div><div class="value">${data.stats.Save || '-'}</div></div>
+                    <div class="stat-box"><div class="label">WOUNDS</div><div class="value">${data.stats.Wounds || '-'}</div></div>
+                </div>
+                `;
+            }
+
+            let weaponsHtml = '';
+            if (data.weapons && data.weapons.length > 0) {
+                weaponsHtml = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Weapon</th>
+                                <th>Atk</th>
+                                <th>Hit</th>
+                                <th>Dmg</th>
+                                <th>Special Rules</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.weapons.map(w => `
+                            <tr>
+                                <td><b>${w.name}</b></td>
+                                <td>${w.atk || '-'}</td>
+                                <td>${w.hit || '-'}</td>
+                                <td>${w.dmg || '-'}</td>
+                                <td>${w.rules || '-'}</td>
+                            </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                `;
+            }
+
+            let rulesHtml = data.rules ? data.rules.map(r => `<p class="rule-text">${r}</p>`).join('') : '';
+            let keywordsHtml = data.keywords ? `<div class="keywords">${data.keywords}</div>` : '';
+
+            main.innerHTML = `
+            <div class="card-detail">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h2>${data.title}</h2>
+                        <div class="card-subtitle">${data.subtitle || ''}</div>
+                    </div>
+                    <button class="btn ${isPinned ? '' : 'btn-primary'}" onclick="togglePin('${data.id}')" ${!isPinned && !canPin ? 'disabled' : ''}>
+                        ${isPinned ? '📌 Unpin' : '📌 Pin Card'}
+                    </button>
+                </div>
+                ${statsHtml}
+                ${weaponsHtml}
+                ${rulesHtml}
+                ${keywordsHtml}
+            </div>
+            `;
+        }
+
+        function togglePin(id) {
+            const index = pinnedIds.indexOf(id);
+            if (index > -1) {
+                pinnedIds.splice(index, 1);
+            } else {
+                if (pinnedIds.length < 8) pinnedIds.push(id);
+            }
+            renderMainContent();
+            renderPinned();
+        }
+
+        function renderPinned() {
+            const list = document.getElementById('pinnedList');
+            document.getElementById('pinCount').innerText = `${pinnedIds.length} / 8`;
+            document.getElementById('btnPinCount').innerText = pinnedIds.length;
+
+            if (pinnedIds.length === 0) {
+                list.innerHTML = `<div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:20px;">No cards pinned yet.</div>`;
+                return;
+            }
+
+            list.innerHTML = '';
+            
+            const pinnedItems = pinnedIds.map(id => getRecordById(id)).filter(Boolean);
+            const categories = [...new Set(pinnedItems.map(item => item.category))];
+            
+            categories.forEach(cat => {
+                const divider = document.createElement('div');
+                divider.className = 'pinned-category-divider';
+                divider.innerText = cat;
+                list.appendChild(divider);
+                
+                const catItems = pinnedItems.filter(item => item.category === cat);
+                catItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'pinned-card';
+                    card.onclick = () => openModal(item.id);
+
+                    let summary = '';
+                    if (item.stats) {
+                        summary += `<b>W:</b> ${item.stats.Wounds || '-'} | <b>Sv:</b> ${item.stats.Save || '-'} | <b>APL:</b> ${item.stats.APL || '-'}<br>`;
+                    }
+                    if (item.rules && item.rules.length > 0) {
+                        let plainText = item.rules[0].replace(/<[^>]+>/g, '');
+                        summary += plainText.substring(0, 65) + '...';
+                    }
+
+                    card.innerHTML = `
+                    <h4>${item.title}</h4>
+                    <button class="unpin-btn" onclick="event.stopPropagation(); togglePin('${item.id}')">&times;</button>
+                    <div class="mini-body">${summary}</div>
+                    `;
+                    list.appendChild(card);
+                });
+            });
+        }
+
+        function openModal(id) {
+            const data = getRecordById(id);
+            if (!data) return;
+
+            const modalBody = document.getElementById('modalCardBody');
+
+            let statsHtml = '';
+            if (data.stats) {
+                statsHtml = `
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="label">APL</div><div class="value">${data.stats.APL || '-'}</div></div>
+                    <div class="stat-box"><div class="label">MOVE</div><div class="value">${data.stats.Move || '-'}</div></div>
+                    <div class="stat-box"><div class="label">SAVE</div><div class="value">${data.stats.Save || '-'}</div></div>
+                    <div class="stat-box"><div class="label">WOUNDS</div><div class="value">${data.stats.Wounds || '-'}</div></div>
+                </div>
+                `;
+            }
+
+            let weaponsHtml = '';
+            if (data.weapons && data.weapons.length > 0) {
+                weaponsHtml = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Weapon</th>
+                                <th>Atk</th>
+                                <th>Hit</th>
+                                <th>Dmg</th>
+                                <th>Special Rules</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.weapons.map(w => `
+                            <tr>
+                                <td><b>${w.name}</b></td>
+                                <td>${w.atk || '-'}</td>
+                                <td>${w.hit || '-'}</td>
+                                <td>${w.dmg || '-'}</td>
+                                <td>${w.rules || '-'}</td>
+                            </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                `;
+            }
+
+            let rulesHtml = data.rules ? data.rules.map(r => `<p class="rule-text">${r}</p>`).join('') : '';
+            let keywordsHtml = data.keywords ? `<div class="keywords">${data.keywords}</div>` : '';
+
+            modalBody.innerHTML = `
+            <div class="card-header" style="margin-top: 5px;">
+                <div class="card-title">
+                    <h2>${data.title}</h2>
+                    <div class="card-subtitle">${data.subtitle || ''}</div>
+                </div>
+            </div>
+            ${statsHtml}
+            ${weaponsHtml}
+            ${rulesHtml}
+            ${keywordsHtml}
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal(e) {
+            if (e && e.target !== document.getElementById('modalOverlay') && !e.target.classList.contains('modal-close-btn')) {
+                return;
+            }
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+    </script>
+</body>
+</html>
