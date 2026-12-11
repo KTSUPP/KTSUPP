@@ -656,6 +656,97 @@
         .pinned-card .unpin-btn { position: absolute; top: 5px; right: 5px; background: none; border: none; color: var(--text-dim); font-size: 1.2rem; cursor: pointer; width: 30px; height: 30px; }
         .pinned-card .mini-body { font-size: 0.75rem; color: var(--text-dim); line-height: 1.3; }
 
+        /* BUZZWORDS SECTION IN PINNED SIDEBAR */
+        .buzzwords-section {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .buzzwords-header {
+            font-size: 0.72rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent-cyan);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .buzzwords-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .buzzword-tile {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 5px;
+            color: var(--text-light);
+            padding: 5px 7px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            touch-action: manipulation;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .buzzword-tile:hover {
+            border-color: var(--accent-cyan);
+            background-color: #2c313d;
+            color: #fff;
+        }
+
+        .buzzword-tile.active {
+            background-color: rgba(0, 229, 255, 0.14);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .buzzword-note {
+            background-color: var(--card-bg);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 6px;
+            padding: 7px 8px;
+            font-size: 0.76rem;
+            line-height: 1.35;
+            color: var(--text-light);
+        }
+
+        .buzzword-note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            color: var(--accent-cyan);
+            font-weight: bold;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .buzzword-note-close {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 2px;
+        }
+
+        .buzzword-note-close:hover {
+            color: #fff;
+        }
+
         /* SCORE TRACKER OVERLAY */
         .score-tracker {
             position: relative; 
@@ -1166,11 +1257,7 @@
                     <button class="close-drawer-btn" onclick="toggleDrawer()">&times;</button>
                 </div>
             </div>
-            <div class="pinned-list" id="pinnedList">
-                <div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:20px;">
-                    No cards pinned yet.
-                </div>
-            </div>
+            <div class="pinned-list" id="pinnedList"></div>
         </div>
         
         <!-- Match Tracker Overlay -->
@@ -1225,6 +1312,51 @@
         let rulesDatabase = [];
         let selectedId = null;
         let pinnedIds = [];
+        let activeBuzzwordId = null;
+
+        // BUZZWORDS QUICK REMINDERS
+        const buzzwordsList = [
+            {
+                id: 'bw_visibility',
+                label: 'Visibility',
+                note: 'Draw a line from the operative\'s head to any part of the target operative\'s base/body (excluding weapons/extensions unless stated).'
+            },
+            {
+                id: 'bw_cover',
+                label: 'Cover',
+                note: 'Target is within 1" of intervening Light/Heavy/Portable terrain and within 2" of the cover line; allows retaining 1 normal save on a roll of Save+ (unless Saturate/Piercing applies).'
+            },
+            {
+                id: 'bw_obscuring',
+                label: 'Obscuring',
+                note: 'Target is more than 2" from intervening Heavy terrain while the shooter is more than 2" from it; shooting operatives cannot be valid targets unless ignored (e.g., Vantage/rules).'
+            },
+            {
+                id: 'bw_door_fight',
+                label: 'Door Fight',
+                note: 'Close quarters hatch/doorway fight/combat check: check hatch state, control range across/through doors, and close-quarters engagement rules.'
+            },
+            {
+                id: 'bw_vantage_accurate',
+                label: 'Vantage: Accurate',
+                note: 'From Vantage point (at least 2" higher), gain Accurate 1 (or Accurate 2 if higher/specified) against targets on a Conceal order in cover.'
+            },
+            {
+                id: 'bw_vantage_conceal_save',
+                label: 'Vantage: Improved conceal save',
+                note: 'Check Vantage and cover/order rules for retaining saves/improved conceal saves when shooting from or at Vantage.'
+            },
+            {
+                id: 'bw_wounded',
+                label: 'Wounded',
+                note: 'Operative has fewer than its starting Wounds remaining; check for injured/wounded penalties or faction wound-triggered abilities.'
+            },
+            {
+                id: 'bw_close_quarters',
+                label: 'Close Quarters',
+                note: 'Confined/hatch/room rules apply: check line of sight/visibility through hatches, Blast/Torrent/range limits, and room control.'
+            }
+        ];
         
         // ROSTER / WOUND TRACKING STORAGE
         let rosterTrackers = [];
@@ -1459,7 +1591,7 @@
                 subtitle: 'Crit Op',
                 rules: [
                     '<b>ADDITIONAL RULES:</b> Each player\'s objective marker starts the battle with that player\'s Unlock token.',
-                    '<b>MISSION ACTION - INPUT CODE (1AP):</b>',
+                    '<b>MISSION ACTIONS - INPUT CODE (1AP):</b>',
                     '▶ If the active operative controls your objective marker, remove your Unlock token from it and assign it to either the centre objective marker or your opponent\'s objective marker.',
                     '◆ An operative cannot perform this action during the first turning point, or while within control range of an enemy operative.',
                     '<b>VICTORY POINTS:</b> At the end of each turning point after the first, if friendly operatives control more objective markers than enemy operatives do, you score 1VP. The first time a friendly operative performs the Input Code action during the battle, you score 1VP if you assign your Unlock token to the centre objective marker, or 2VP if you assign it to your opponent\'s objective marker. At the end of the battle, if friendly operatives control an objective marker with your Unlock token, you score 2VP if it\'s the centre objective marker, or 3VP if it\'s your opponent\'s objective marker.'
@@ -1664,7 +1796,7 @@
             { id: 'eq_heavy_barricade', category: 'Universal Equipment', title: 'Heavy Barricade (1x)', subtitle: 'Equipment', rules: ['A heavy barricade is Heavy terrain. Before the battle, you can set it up wholly within 4" of your drop zone, on the killzone floor and more than 2" from other equipment terrain features, access points and Accessible terrain.'] },
             { id: 'eq_ladders', category: 'Universal Equipment', title: 'Ladders (2x)', subtitle: 'Equipment', rules: ['Ladders are Exposed terrain. Set up wholly within territory, upright against terrain at least 2" tall. An operative can move through ladders as if they aren\'t there (but cannot finish on them), or climb them. Once per action, whenever an operative is climbing this terrain feature, treat the vertical distance as 1".'] },
             { id: 'eq_portable_barricade', category: 'Universal Equipment', title: 'Portable Barricade (1x)', subtitle: 'Equipment', rules: ['Light, Protective and Portable terrain. Protective: While an operative is in cover from this terrain feature, improve its Save stat by 1 (to max 2+).', 'Portable: Only provides cover while an operative is connected to it and if the shield is intervening. Operatives connected to the inside can perform <b>MOVE WITH BARRICADE (1AP)</b>: Move no more than Move stat minus 2". Before move, remove barricade. After move, set it up connected again.'] },
-            { id: 'eq_utility_grenades', category: 'Universal Equipment', title: 'Utility Grenades', subtitle: 'Equipment', rules: ['Select two utility grenades (2 smoke, 2 stun, or 1 of each).', '<b>STUN GRENADE (1AP):</b> Select one enemy operative visible and within 6". That operative and each other within 1" takes a stun test (Roll D6: on 3+, subtract 1 from APL stat until end of next activation, or a 2+ if it\'s a valid target to this operative).', '<b>SMOKE GRENADE (1AP):</b> Place marker within 6". Creates area of smoke 1" horizontally and unlimited height vertically. Operatives wholly within are obscured to operatives more than 2" from it, and vice versa. Ignore Piercing weapon rule when shooting into smoke unless within 2".'] },
+            { id: 'eq_utility_grenades', category: 'Universal Equipment', title: 'Utility Grenades', subtitle: 'Equipment', rules: ['Select two utility grenades (2 smoke, 2 stun, or 1 of each).', '<b>STUN GRENADE (1AP):</b> Select one enemy operative visible and within 6". That operative and each other within 1" takes a stun test (Roll D6: on 3+, subtract 1 from APL stat until end of next activation, or a 2+ if it’s a valid target to this operative).', '<b>SMOKE GRENADE (1AP):</b> Place marker within 6". Creates area of smoke 1" horizontally and unlimited height vertically. Operatives wholly within are obscured to operatives more than 2" from it, and vice versa. Ignore Piercing weapon rule when shooting into smoke unless within 2".'] },
             { id: 'eq_explosive_grenades', category: 'Universal Equipment', title: 'Explosive Grenades', subtitle: 'Equipment', weapons: [ { name: 'Frag grenade', atk: '4', hit: '4+', dmg: '2/4', rules: 'Range 6", Blast 2", Saturate' }, { name: 'Krak grenade', atk: '4', hit: '4+', dmg: '4/5', rules: 'Range 6", Piercing 1, Saturate' } ], rules: ['Select two explosive grenades (2 frag, 2 krak, or 1 of each). Each selection is a ranged weapon your operatives can use, but your kill team can only use that weapon a total number of times during the battle equal to your selection.'] }
         ];
 
@@ -1904,6 +2036,7 @@
             renderPlayers();
             updateButtonVisibility();
             saveTrackerState();
+            renderPinned();
             await fetchFactionList();
         };
 
@@ -2287,6 +2420,7 @@
             rulesDatabase = allFactions[name];
             pinnedIds = []; 
             rosterTrackers = []; 
+            activeBuzzwordId = null;
             selectedId = 'faction_operative_selection';
             
             document.getElementById('factionDropdown').value = name;
@@ -2300,9 +2434,9 @@
 
         function renderEmptyState() {
             document.getElementById('navList').innerHTML = '';
-            document.getElementById('pinnedList').innerHTML = '<div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:20px;">No cards pinned yet.</div>';
-            document.getElementById('pinCount').innerText = '0 / 8';
-            document.getElementById('btnPinCount').innerText = '0';
+            document.getElementById('pinCount').innerText = `${pinnedIds.length} / 8`;
+            document.getElementById('btnPinCount').innerText = pinnedIds.length;
+            renderPinned();
             document.getElementById('mainContent').innerHTML = `
             <div class="empty-state">
                 <h2>No Kill Teams Found</h2>
@@ -2551,50 +2685,94 @@
             renderPinned();
         }
 
+        function toggleBuzzword(buzzwordId) {
+            activeBuzzwordId = activeBuzzwordId === buzzwordId ? null : buzzwordId;
+            renderPinned();
+        }
+
+        function renderBuzzwordsHtml() {
+            const activeItem = buzzwordsList.find(b => b.id === activeBuzzwordId);
+            const tilesHtml = buzzwordsList.map(bw => {
+                const isSelected = bw.id === activeBuzzwordId;
+                return `
+                    <button
+                        type="button"
+                        class="buzzword-tile ${isSelected ? 'active' : ''}"
+                        aria-pressed="${isSelected}"
+                        onclick="event.stopPropagation(); toggleBuzzword('${bw.id}')"
+                        title="Toggle quick reminder for ${escapeAttr(bw.label)}"
+                    >
+                        <span>${escapeAttr(bw.label)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const noteHtml = activeItem ? `
+                <div class="buzzword-note" onclick="event.stopPropagation()">
+                    <div class="buzzword-note-header">
+                        <span>${escapeAttr(activeItem.label)}</span>
+                        <button
+                            type="button"
+                            class="buzzword-note-close"
+                            onclick="toggleBuzzword('${activeItem.id}')"
+                            title="Close reminder"
+                        >&times;</button>
+                    </div>
+                    <div>${escapeAttr(activeItem.note)}</div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="buzzwords-section" id="buzzwordsSection">
+                    <div class="buzzwords-header">
+                        <span>Buzzwords</span>
+                    </div>
+                    <div class="buzzwords-grid">${tilesHtml}</div>
+                    ${noteHtml}
+                </div>
+            `;
+        }
+
         function renderPinned() {
             const list = document.getElementById('pinnedList');
             document.getElementById('pinCount').innerText = `${pinnedIds.length} / 8`;
             document.getElementById('btnPinCount').innerText = pinnedIds.length;
 
+            let html = '';
+
             if (pinnedIds.length === 0) {
-                list.innerHTML = `<div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:20px;">No cards pinned yet.</div>`;
-                return;
+                html += `<div style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:10px; margin-bottom:6px;">No cards pinned yet.</div>`;
+            } else {
+                const pinnedItems = pinnedIds.map(id => getRecordById(id)).filter(Boolean);
+                const categories = [...new Set(pinnedItems.map(item => item.category))];
+                
+                categories.forEach(cat => {
+                    html += `<div class="pinned-category-divider">${escapeAttr(cat)}</div>`;
+                    
+                    const catItems = pinnedItems.filter(item => item.category === cat);
+                    catItems.forEach(item => {
+                        let summary = '';
+                        if (item.stats) {
+                            summary += `<b>W:</b> ${item.stats.Wounds || '-'} | <b>Sv:</b> ${item.stats.Save || '-'} | <b>APL:</b> ${item.stats.APL || '-'}<br>`;
+                        }
+                        if (item.rules && item.rules.length > 0) {
+                            let plainText = item.rules[0].replace(/<[^>]+>/g, '');
+                            summary += escapeAttr(plainText.substring(0, 65)) + '...';
+                        }
+
+                        html += `
+                        <div class="pinned-card" onclick="openModal('${item.id}')">
+                            <h4>${escapeAttr(item.title)}</h4>
+                            <button class="unpin-btn" onclick="event.stopPropagation(); togglePin('${item.id}')">&times;</button>
+                            <div class="mini-body">${summary}</div>
+                        </div>
+                        `;
+                    });
+                });
             }
 
-            list.innerHTML = '';
-            
-            const pinnedItems = pinnedIds.map(id => getRecordById(id)).filter(Boolean);
-            const categories = [...new Set(pinnedItems.map(item => item.category))];
-            
-            categories.forEach(cat => {
-                const divider = document.createElement('div');
-                divider.className = 'pinned-category-divider';
-                divider.innerText = cat;
-                list.appendChild(divider);
-                
-                const catItems = pinnedItems.filter(item => item.category === cat);
-                catItems.forEach(item => {
-                    const card = document.createElement('div');
-                    card.className = 'pinned-card';
-                    card.onclick = () => openModal(item.id);
-
-                    let summary = '';
-                    if (item.stats) {
-                        summary += `<b>W:</b> ${item.stats.Wounds || '-'} | <b>Sv:</b> ${item.stats.Save || '-'} | <b>APL:</b> ${item.stats.APL || '-'}<br>`;
-                    }
-                    if (item.rules && item.rules.length > 0) {
-                        let plainText = item.rules[0].replace(/<[^>]+>/g, '');
-                        summary += plainText.substring(0, 65) + '...';
-                    }
-
-                    card.innerHTML = `
-                    <h4>${item.title}</h4>
-                    <button class="unpin-btn" onclick="event.stopPropagation(); togglePin('${item.id}')">&times;</button>
-                    <div class="mini-body">${summary}</div>
-                    `;
-                    list.appendChild(card);
-                });
-            });
+            html += renderBuzzwordsHtml();
+            list.innerHTML = html;
         }
 
         function openModal(id) {
