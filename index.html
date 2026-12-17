@@ -961,10 +961,17 @@
             letter-spacing: 0.3px;
             text-align: center;
             cursor: pointer;
-            touch-action: none;
             -webkit-touch-callout: none;
             user-select: none;
             transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .secret-tac-btn.pick-mode {
+            touch-action: manipulation;
+        }
+
+        .secret-tac-btn.hold-mode {
+            touch-action: none;
         }
 
         .secret-tac-btn:hover {
@@ -2239,16 +2246,15 @@
         }
 
         function handleSecretTacPointerDown(event, playerNum) {
-            event.preventDefault();
-            event.stopPropagation();
             const p = playerState[playerNum];
             if (!p) return;
 
             if (!p.secretTacOpId) {
-                openSecretTacOpPicker(playerNum);
                 return;
             }
 
+            event.preventDefault();
+            event.stopPropagation();
             holdingSecretPlayerNum = playerNum;
             renderPlayers();
             showSecretTacOpPeekModal(playerNum, p.secretTacOpId);
@@ -2657,12 +2663,16 @@
                                 </button>
                             ` : '';
 
+                            const actionAttrs = hasSecretTacOp
+                                ? `onpointerdown="handleSecretTacPointerDown(event, ${i})"`
+                                : `onclick="openSecretTacOpPicker(${i})"`;
+
                             colHtml += `
                             <div class="secret-tac-row">
                                 <button
                                     type="button"
-                                    class="secret-tac-btn ${hasSecretTacOp ? 'assigned' : ''} ${isHolding ? 'holding' : ''}"
-                                    onpointerdown="handleSecretTacPointerDown(event, ${i})"
+                                    class="secret-tac-btn ${hasSecretTacOp ? 'assigned hold-mode' : 'pick-mode'} ${isHolding ? 'holding' : ''}"
+                                    ${actionAttrs}
                                     oncontextmenu="event.preventDefault()"
                                     title="${hasSecretTacOp ? 'Press and hold to view secret Tac Op' : 'Choose 1 of the 12 Tac Ops'}"
                                 >
