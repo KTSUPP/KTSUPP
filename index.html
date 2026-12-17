@@ -376,7 +376,7 @@
         .archetype-subheader {
             font-size: 0.68rem;
             text-transform: uppercase;
-            color: var(--accent-);
+            color: var(--accent-cyan);
             font-weight: bold;
             letter-spacing: 0.4px;
             margin: 0.45rem 0.4rem 0.15rem 0.65rem;
@@ -656,8 +656,8 @@
         .pinned-card .unpin-btn { position: absolute; top: 5px; right: 5px; background: none; border: none; color: var(--text-dim); font-size: 1.2rem; cursor: pointer; width: 30px; height: 30px; }
         .pinned-card .mini-body { font-size: 0.75rem; color: var(--text-dim); line-height: 1.3; }
 
-        /* KeywordS SECTION IN PINNED SIDEBAR */
-        .Keywords-section {
+        /* BUZZWORDS SECTION IN PINNED SIDEBAR */
+        .buzzwords-section {
             margin-top: 8px;
             padding-top: 6px;
             border-top: 1px solid var(--border-color);
@@ -666,27 +666,27 @@
             gap: 5px;
         }
 
-        .Keywords-header {
+        .buzzwords-header {
             font-size: 0.72rem;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            color: var(--accent-);
+            color: var(--accent-cyan);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .Keywords-grid {
+        .buzzwords-grid {
             display: flex;
             flex-wrap: wrap;
             gap: 5px;
         }
 
-        .Keyword-tile {
+        .buzzword-tile {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-left: 3px solid var(--accent-orange);
+            border-left: 3px solid var(--accent-cyan);
             border-radius: 5px;
             color: var(--text-light);
             padding: 5px 7px;
@@ -700,21 +700,21 @@
             transition: background-color 0.15s, border-color 0.15s, color 0.15s;
         }
 
-        .Keyword-tile:hover {
-            border-color: var(--accent-orange);
+        .buzzword-tile:hover {
+            border-color: var(--accent-cyan);
             background-color: #2c313d;
             color: #fff;
         }
 
-        .Keyword-tile.active {
+        .buzzword-tile.active {
             background-color: rgba(0, 229, 255, 0.14);
-            border-color: var(--accent-orange);
-            color: var(--accent-orange);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
         }
 
-        .Keyword-note {
+        .buzzword-note {
             background-color: var(--card-bg);
-            border: 1px solid var(--accent-orange);
+            border: 1px solid var(--accent-cyan);
             border-radius: 6px;
             padding: 7px 8px;
             font-size: 0.76rem;
@@ -722,18 +722,18 @@
             color: var(--text-light);
         }
 
-        .Keyword-note-header {
+        .buzzword-note-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 4px;
-            color: var(--accent-orange);
+            color: var(--accent-cyan);
             font-weight: bold;
             font-size: 0.78rem;
             text-transform: uppercase;
         }
 
-        .Keyword-note-close {
+        .buzzword-note-close {
             background: none;
             border: none;
             color: var(--text-dim);
@@ -743,7 +743,7 @@
             padding: 0 2px;
         }
 
-        .Keyword-note-close:hover {
+        .buzzword-note-close:hover {
             color: #fff;
         }
 
@@ -937,6 +937,95 @@
             padding: 4px;
             gap: 2px;
             transition: all 0.2s;
+        }
+
+        /* SECRET TAC OP BUTTON BELOW TAC OP TILE */
+        .secret-tac-btn {
+            width: 100%;
+            padding: 6px 5px;
+            border-radius: 5px;
+            border: 1px dashed var(--accent-gold);
+            background-color: rgba(243, 156, 18, 0.08);
+            color: var(--accent-gold);
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            text-align: center;
+            cursor: pointer;
+            touch-action: none;
+            -webkit-touch-callout: none;
+            user-select: none;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .secret-tac-btn:hover {
+            background-color: rgba(243, 156, 18, 0.16);
+            color: #fff;
+        }
+
+        .secret-tac-btn.assigned {
+            border: 1px solid var(--accent-cyan);
+            background-color: rgba(0, 229, 255, 0.12);
+            color: var(--accent-cyan);
+        }
+
+        .secret-tac-btn.holding {
+            border-color: var(--accent-orange);
+            background-color: rgba(217, 83, 30, 0.25);
+            color: #fff;
+        }
+
+        .tac-picker-group {
+            margin-bottom: 12px;
+        }
+
+        .tac-picker-group-title {
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+        }
+
+        .tac-picker-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .tac-picker-option {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: var(--text-light);
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            touch-action: manipulation;
+        }
+
+        .tac-picker-option:hover {
+            border-color: var(--accent-orange);
+            background-color: #2c303b;
+        }
+
+        .secret-peek-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
         }
 
         /* PRIMARY (+50%) CSS OVERRIDES */
@@ -1295,7 +1384,7 @@
     <!-- FULL RECORD MODAL POPUP -->
     <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
-            <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+            <button class="modal-close-btn" id="modalCloseBtn" onclick="closeModal()">&times;</button>
             <div id="modalCardBody"></div>
         </div>
     </div>
@@ -1312,49 +1401,51 @@
         let rulesDatabase = [];
         let selectedId = null;
         let pinnedIds = [];
-        let activeKeywordId = null;
+        let activeBuzzwordId = null;
+        let holdingSecretPlayerNum = null;
+        let pendingSecretActionPlayerNum = null;
 
-        // KeywordS QUICK REMINDERS
-        const KeywordsList = [
+        // BUZZWORDS QUICK REMINDERS
+        const buzzwordsList = [
             {
                 id: 'bw_visibility',
                 label: 'Visibility',
-                note: 'Draw a line from the operative\'s head to any part of the target operative\'s base/body.'
+                note: 'Draw a line from the operative\'s head to any part of the target operative\'s base/body (excluding weapons/extensions unless stated).'
             },
             {
                 id: 'bw_cover',
                 label: 'Cover',
-                note: 'Target is within 1" of intervening Light/Heavy/Portable terrain and more than 2" away from shooting operative; auto-retain 1 normal as save.'
+                note: 'Target is within 1" of intervening Light/Heavy/Portable terrain and within 2" of the cover line; allows retaining 1 normal save on a roll of Save+ (unless Saturate/Piercing applies).'
             },
             {
                 id: 'bw_obscuring',
                 label: 'Obscuring',
-                note: 'Target is more than 2" from intervening Heavy terrain while the shooter is more than 2" from it; Can\'t retain crits and lose 1 successful hit.'
+                note: 'Target is more than 2" from intervening Heavy terrain while the shooter is more than 2" from it; shooting operatives cannot be valid targets unless ignored (e.g., Vantage/rules).'
             },
             {
                 id: 'bw_door_fight',
                 label: 'Door Fight',
-                note: 'When touching a door you can fight any operative within 2 inches of the other side.'
+                note: 'Close quarters hatch/doorway fight/combat check: check hatch state, control range across/through doors, and close-quarters engagement rules.'
             },
             {
                 id: 'bw_vantage_accurate',
                 label: 'Vantage: Accurate',
-                note: 'From Vantage point (at least 2" higher), gain Accurate 1 (or Accurate 2 if at least 4" higher).'
+                note: 'From Vantage point (at least 2" higher), gain Accurate 1 (or Accurate 2 if higher/specified) against targets on a Conceal order in cover.'
             },
             {
                 id: 'bw_vantage_conceal_save',
                 label: 'Vantage: Improved conceal save',
-                note: 'If in conceal in light cover and being shot from vantage, auto-retain 2 normal saves or 1 crit save.'
+                note: 'Check Vantage and cover/order rules for retaining saves/improved conceal saves when shooting from or at Vantage.'
             },
             {
                 id: 'bw_wounded',
                 label: 'Wounded',
-                note: 'Operative has fewer than half it\'s starting Wounds remaining; lose 2" movement and -1 to hit when attacking.'
+                note: 'Operative has fewer than its starting Wounds remaining; check for injured/wounded penalties or faction wound-triggered abilities.'
             },
             {
                 id: 'bw_close_quarters',
                 label: 'Close Quarters',
-                note: 'Terrain rule -  Blast/Torrent/dev-X gain lethal 5+ .'
+                note: 'Confined/hatch/room rules apply: check line of sight/visibility through hatches, Blast/Torrent/range limits, and room control.'
             }
         ];
         
@@ -1591,7 +1682,7 @@
                 subtitle: 'Crit Op',
                 rules: [
                     '<b>ADDITIONAL RULES:</b> Each player\'s objective marker starts the battle with that player\'s Unlock token.',
-                    '<b>MISSION ACTIONS - INPUT CODE (1AP):</b>',
+                    '<b>MISSION ACTION - INPUT CODE (1AP):</b>',
                     '▶ If the active operative controls your objective marker, remove your Unlock token from it and assign it to either the centre objective marker or your opponent\'s objective marker.',
                     '◆ An operative cannot perform this action during the first turning point, or while within control range of an enemy operative.',
                     '<b>VICTORY POINTS:</b> At the end of each turning point after the first, if friendly operatives control more objective markers than enemy operatives do, you score 1VP. The first time a friendly operative performs the Input Code action during the battle, you score 1VP if you assign your Unlock token to the centre objective marker, or 2VP if you assign it to your opponent\'s objective marker. At the end of the battle, if friendly operatives control an objective marker with your Unlock token, you score 2VP if it\'s the centre objective marker, or 3VP if it\'s your opponent\'s objective marker.'
@@ -1857,6 +1948,7 @@
                 name: `Player ${playerNum}`,
                 crit: 0,
                 tac: 0,
+                secretTacOpId: null,
                 kill: 0,
                 killOpBonus: false,
                 cp: 0,
@@ -1907,7 +1999,8 @@
                     playerState[i] = {
                         ...defaults,
                         ...savedPlayer,
-                        name: rawName
+                        name: rawName,
+                        secretTacOpId: typeof savedPlayer.secretTacOpId === 'string' ? savedPlayer.secretTacOpId : null
                     };
                 }
                 return true;
@@ -1949,6 +2042,8 @@
 
         function resetMatchTracker() {
             setResetArmed(false);
+            holdingSecretPlayerNum = null;
+            pendingSecretActionPlayerNum = null;
             turnValue = 1;
             playerCount = 2;
             Object.keys(playerState).forEach(k => delete playerState[k]);
@@ -1958,6 +2053,7 @@
             renderPlayers();
             updateButtonVisibility();
             saveTrackerState();
+            closeModal();
         }
 
         function updatePlayerName(playerNum, rawValue) {
@@ -1987,6 +2083,156 @@
         function getActiveFactionTacOps() {
             const archs = getActiveArchetypesForNav();
             return archs.flatMap(arch => tacOpsCatalog[arch] || []);
+        }
+
+        function getAllTwelveTacOps() {
+            return ['Recon', 'Seek & Destroy', 'Security', 'Infiltration']
+                .flatMap(arch => tacOpsCatalog[arch] || []);
+        }
+
+        function getTacOpById(tacOpId) {
+            if (!tacOpId) return null;
+            return getAllTwelveTacOps().find(op => op.id === tacOpId) || null;
+        }
+
+        function openSecretTacOpPicker(playerNum) {
+            if (!playerState[playerNum]) return;
+            pendingSecretActionPlayerNum = playerNum;
+            const playerLabel = escapeAttr(playerState[playerNum].name || `Player ${playerNum}`);
+            const archetypes = ['Recon', 'Seek & Destroy', 'Security', 'Infiltration'];
+
+            const groupsHtml = archetypes.map(arch => {
+                const ops = tacOpsCatalog[arch] || [];
+                const optionsHtml = ops.map(op => `
+                    <button
+                        type="button"
+                        class="tac-picker-option"
+                        onclick="selectSecretTacOp(${playerNum}, '${op.id}')"
+                    >
+                        <span>${escapeAttr(op.title)}</span>
+                        <span style="font-size:0.72rem; color:var(--accent-gold); text-transform:uppercase;">${escapeAttr(arch)}</span>
+                    </button>
+                `).join('');
+
+                return `
+                    <div class="tac-picker-group">
+                        <div class="tac-picker-group-title">${escapeAttr(arch)}</div>
+                        <div class="tac-picker-options">${optionsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = '';
+
+            document.getElementById('modalCardBody').innerHTML = `
+                <div class="card-header" style="margin-top: 5px;">
+                    <div class="card-title">
+                        <h2>Select Secret Tac Op</h2>
+                        <div class="card-subtitle">${playerLabel} · All 12 Tac Ops</div>
+                    </div>
+                </div>
+                <p class="rule-text" style="font-size:0.82rem; color:var(--text-dim);">
+                    Once chosen, this Tac Op stays hidden on the tracker and can only be viewed by holding your finger/pointer down on this player's Tac Op button.
+                </p>
+                ${groupsHtml}
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function selectSecretTacOp(playerNum, tacOpId) {
+            if (!playerState[playerNum] || !getTacOpById(tacOpId)) return;
+            playerState[playerNum].secretTacOpId = tacOpId;
+            pendingSecretActionPlayerNum = null;
+            renderPlayers();
+            saveTrackerState();
+            closeModal();
+        }
+
+        function clearSecretTacOp(playerNum) {
+            if (!playerState[playerNum]) return;
+            playerState[playerNum].secretTacOpId = null;
+            holdingSecretPlayerNum = null;
+            pendingSecretActionPlayerNum = null;
+            renderPlayers();
+            saveTrackerState();
+            closeModal();
+        }
+
+        function reselectSecretTacOp(playerNum) {
+            holdingSecretPlayerNum = null;
+            openSecretTacOpPicker(playerNum);
+        }
+
+        function handleSecretTacPointerDown(event, playerNum) {
+            event.preventDefault();
+            event.stopPropagation();
+            const p = playerState[playerNum];
+            if (!p) return;
+
+            if (!p.secretTacOpId) {
+                openSecretTacOpPicker(playerNum);
+                return;
+            }
+
+            holdingSecretPlayerNum = playerNum;
+            renderPlayers();
+            showSecretTacOpPeekModal(playerNum, p.secretTacOpId);
+        }
+
+        function stopHoldingSecretTacOp() {
+            if (holdingSecretPlayerNum === null) return;
+            holdingSecretPlayerNum = null;
+            renderPlayers();
+            const modal = document.getElementById('modalOverlay');
+            if (modal && modal.classList.contains('open') && pendingSecretActionPlayerNum === null) {
+                modal.classList.remove('open');
+                const closeBtn = document.getElementById('modalCloseBtn');
+                if (closeBtn) closeBtn.style.display = '';
+            }
+        }
+
+        function showSecretTacOpPeekModal(playerNum, tacOpId) {
+            const op = getTacOpById(tacOpId);
+            const p = playerState[playerNum];
+            if (!op || !p) return;
+
+            const playerLabel = escapeAttr(p.name || `Player ${playerNum}`);
+            const rulesHtml = op.rules ? op.rules.map(r => `<p class="rule-text">${r}</p>`).join('') : '';
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = 'none';
+
+            document.getElementById('modalCardBody').innerHTML = `
+                <div class="card-header" style="margin-top: 5px;">
+                    <div class="card-title">
+                        <h2>${escapeAttr(op.title)}</h2>
+                        <div class="card-subtitle">${playerLabel} · ${escapeAttr(op.subtitle || 'Tac Op')} (Release to Hide)</div>
+                    </div>
+                </div>
+                ${rulesHtml}
+                <div class="secret-peek-actions">
+                    <button
+                        type="button"
+                        class="btn"
+                        onpointerdown="event.stopPropagation()"
+                        onclick="event.stopPropagation(); reselectSecretTacOp(${playerNum})"
+                    >
+                        Re-select Tac Op
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onpointerdown="event.stopPropagation()"
+                        onclick="event.stopPropagation(); clearSecretTacOp(${playerNum})"
+                    >
+                        Cancel Selection
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
         }
 
         function getOperativeSelectionRecord() {
@@ -2023,6 +2269,10 @@
 
         // --- INIT ---
         window.onload = async function() {
+            window.addEventListener('pointerup', stopHoldingSecretTacOp);
+            window.addEventListener('pointercancel', stopHoldingSecretTacOp);
+            window.addEventListener('blur', stopHoldingSecretTacOp);
+
             loadCheckpointsState();
             applyCheckpointsCollapseState();
             renderCheckpoints();
@@ -2248,7 +2498,14 @@
             grid.innerHTML = '';
 
             for (let i = 1; i <= playerCount; i++) {
-                const currentName = escapeAttr(playerState[i].name ?? `Player ${i}`);
+                const p = playerState[i];
+                const currentName = escapeAttr(p.name ?? `Player ${i}`);
+                const hasSecretTacOp = Boolean(p.secretTacOpId && getTacOpById(p.secretTacOpId));
+                const isHolding = holdingSecretPlayerNum === i;
+                const secretButtonLabel = hasSecretTacOp
+                    ? (isHolding ? 'Viewing Tac Op...' : 'Tac Op · Hold')
+                    : 'Pick Tac Op';
+
                 let colHtml = `
                 <div class="player-col">
                     <input
@@ -2330,6 +2587,19 @@
                                 <button class="btn-inc" onclick="updatePlayerVal(${i}, '${field.id}', 1)">▶</button>
                             </div>
                         </div>`;
+
+                        if (field.id === 'tac') {
+                            colHtml += `
+                            <button
+                                type="button"
+                                class="secret-tac-btn ${hasSecretTacOp ? 'assigned' : ''} ${isHolding ? 'holding' : ''}"
+                                onpointerdown="handleSecretTacPointerDown(event, ${i})"
+                                oncontextmenu="event.preventDefault()"
+                                title="${hasSecretTacOp ? 'Press and hold to view secret Tac Op' : 'Choose 1 of the 12 Tac Ops'}"
+                            >
+                                ${secretButtonLabel}
+                            </button>`;
+                        }
                     }
                 });
 
@@ -2420,7 +2690,7 @@
             rulesDatabase = allFactions[name];
             pinnedIds = []; 
             rosterTrackers = []; 
-            activeKeywordId = null;
+            activeBuzzwordId = null;
             selectedId = 'faction_operative_selection';
             
             document.getElementById('factionDropdown').value = name;
@@ -2685,21 +2955,21 @@
             renderPinned();
         }
 
-        function toggleKeyword(KeywordId) {
-            activeKeywordId = activeKeywordId === KeywordId ? null : KeywordId;
+        function toggleBuzzword(buzzwordId) {
+            activeBuzzwordId = activeBuzzwordId === buzzwordId ? null : buzzwordId;
             renderPinned();
         }
 
-        function renderKeywordsHtml() {
-            const activeItem = KeywordsList.find(b => b.id === activeKeywordId);
-            const tilesHtml = KeywordsList.map(bw => {
-                const isSelected = bw.id === activeKeywordId;
+        function renderBuzzwordsHtml() {
+            const activeItem = buzzwordsList.find(b => b.id === activeBuzzwordId);
+            const tilesHtml = buzzwordsList.map(bw => {
+                const isSelected = bw.id === activeBuzzwordId;
                 return `
                     <button
                         type="button"
-                        class="Keyword-tile ${isSelected ? 'active' : ''}"
+                        class="buzzword-tile ${isSelected ? 'active' : ''}"
                         aria-pressed="${isSelected}"
-                        onclick="event.stopPropagation(); toggleKeyword('${bw.id}')"
+                        onclick="event.stopPropagation(); toggleBuzzword('${bw.id}')"
                         title="Toggle quick reminder for ${escapeAttr(bw.label)}"
                     >
                         <span>${escapeAttr(bw.label)}</span>
@@ -2708,13 +2978,13 @@
             }).join('');
 
             const noteHtml = activeItem ? `
-                <div class="Keyword-note" onclick="event.stopPropagation()">
-                    <div class="Keyword-note-header">
+                <div class="buzzword-note" onclick="event.stopPropagation()">
+                    <div class="buzzword-note-header">
                         <span>${escapeAttr(activeItem.label)}</span>
                         <button
                             type="button"
-                            class="Keyword-note-close"
-                            onclick="toggleKeyword('${activeItem.id}')"
+                            class="buzzword-note-close"
+                            onclick="toggleBuzzword('${activeItem.id}')"
                             title="Close reminder"
                         >&times;</button>
                     </div>
@@ -2723,11 +2993,11 @@
             ` : '';
 
             return `
-                <div class="Keywords-section" id="KeywordsSection">
-                    <div class="Keywords-header">
-                        <span>Keywords</span>
+                <div class="buzzwords-section" id="buzzwordsSection">
+                    <div class="buzzwords-header">
+                        <span>Buzzwords</span>
                     </div>
-                    <div class="Keywords-grid">${tilesHtml}</div>
+                    <div class="buzzwords-grid">${tilesHtml}</div>
                     ${noteHtml}
                 </div>
             `;
@@ -2771,13 +3041,17 @@
                 });
             }
 
-            html += renderKeywordsHtml();
+            html += renderBuzzwordsHtml();
             list.innerHTML = html;
         }
 
         function openModal(id) {
             const data = getRecordById(id);
             if (!data) return;
+
+            pendingSecretActionPlayerNum = null;
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = '';
 
             const modalBody = document.getElementById('modalCardBody');
 
@@ -2846,6 +3120,10 @@
             if (e && e.target !== document.getElementById('modalOverlay') && !e.target.classList.contains('modal-close-btn')) {
                 return;
             }
+            pendingSecretActionPlayerNum = null;
+            holdingSecretPlayerNum = null;
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = '';
             document.getElementById('modalOverlay').classList.remove('open');
         }
     </script>
