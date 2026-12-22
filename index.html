@@ -533,6 +533,7 @@
             flex-direction: column;
             min-width: 0; 
             height: 100%;
+            position: relative;
         }
 
         .card-detail {
@@ -542,6 +543,11 @@
             padding: 1rem;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            max-height: calc(100% - 1rem);
+            overflow-y: auto;
         }
 
         .card-header {
@@ -602,7 +608,12 @@
             flex-shrink: 0;
             padding: 0.6rem;
             height: 100%;
-            overflow: hidden;
+            max-height: 100%;
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
+            overflow-y: auto;
+            z-index: 25;
             transition: transform 0.3s ease;
         }
 
@@ -614,6 +625,10 @@
             border-bottom: 1px solid var(--border-color);
             margin-bottom: 0.2rem;
             flex-shrink: 0;
+            position: sticky;
+            top: -0.6rem;
+            background-color: var(--pinned-bg);
+            z-index: 2;
         }
 
         .pinned-header h3 { font-size: 0.85rem; text-transform: uppercase; color: var(--accent-gold); }
@@ -622,7 +637,7 @@
 
         .pinned-list {
             flex: 1;
-            overflow-y: auto;
+            overflow-y: visible;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
@@ -939,7 +954,7 @@
             transition: all 0.2s;
         }
 
-        /* SECRET TAC OP ROW & BUTTON BELOW TAC OP TILE */
+        /* SECRET TAC OP / PRIMARY OP ROW & BUTTON */
         .secret-tac-row {
             display: flex;
             align-items: stretch;
@@ -1149,7 +1164,7 @@
             background-color: rgba(0,0,0,0.4);
             border: 1px solid var(--border-color);
             border-top: 2px solid var(--accent-orange);
-            margin-top: 4px;
+            margin-top: 0;
             margin-bottom: 4px;
         }
 
@@ -1261,6 +1276,8 @@
                 top: calc(var(--header-height) + var(--checkpoints-bar-height));
                 right: 0;
                 bottom: 0;
+                height: auto;
+                max-height: none;
                 z-index: 10;
                 transform: translateX(100%);
                 box-shadow: -5px 0 15px rgba(0,0,0,0.5);
@@ -1439,6 +1456,7 @@
         let pinnedIds = [];
         let activeBuzzwordId = null;
         let holdingSecretPlayerNum = null;
+        let holdingPrimaryPlayerNum = null;
         let pendingSecretActionPlayerNum = null;
 
         // KEYWORDS QUICK REMINDERS
@@ -1971,6 +1989,12 @@
             { id: 'ap2', label: 'AP 2' }
         ];
 
+        const primaryOpOptions = [
+            { id: 'crit', label: 'Crit Op' },
+            { id: 'tac', label: 'Tac Op' },
+            { id: 'kill', label: 'Kill Op' }
+        ];
+
         const initiativeBonusFields = [
             { key: 'initReroll', label: 'Initiative Reroll' },
             { key: 'initPlus1', label: 'Initiative +1' },
@@ -1985,6 +2009,7 @@
                 crit: 0,
                 tac: 0,
                 secretTacOpId: null,
+                secretPrimaryOp: null,
                 kill: 0,
                 killOpBonus: false,
                 cp: 0,
@@ -2032,11 +2057,15 @@
                     const defaults = createDefaultPlayerState(i);
                     const savedPlayer = parsed.playerState && parsed.playerState[i] ? parsed.playerState[i] : {};
                     const rawName = typeof savedPlayer.name === 'string' ? savedPlayer.name.slice(0, 8) : defaults.name;
+                    const validPrimary = ['crit', 'tac', 'kill'].includes(savedPlayer.secretPrimaryOp)
+                        ? savedPlayer.secretPrimaryOp
+                        : null;
                     playerState[i] = {
                         ...defaults,
                         ...savedPlayer,
                         name: rawName,
-                        secretTacOpId: typeof savedPlayer.secretTacOpId === 'string' ? savedPlayer.secretTacOpId : null
+                        secretTacOpId: typeof savedPlayer.secretTacOpId === 'string' ? savedPlayer.secretTacOpId : null,
+                        secretPrimaryOp: validPrimary
                     };
                 }
                 return true;
@@ -2079,6 +2108,7 @@
         function resetMatchTracker() {
             setResetArmed(false);
             holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
             pendingSecretActionPlayerNum = null;
             turnValue = 1;
             playerCount = 2;
@@ -2131,9 +2161,15 @@
             return getAllTwelveTacOps().find(op => op.id === tacOpId) || null;
         }
 
+        function getPrimaryOpLabel(opId) {
+            const found = primaryOpOptions.find(o => o.id === opId);
+            return found ? found.label : null;
+        }
+
         function openSecretTacOpPicker(playerNum) {
             if (!playerState[playerNum]) return;
             holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
             pendingSecretActionPlayerNum = playerNum;
             const playerLabel = escapeAttr(playerState[playerNum].name || `Player ${playerNum}`);
             const archetypes = ['Recon', 'Seek & Destroy', 'Security', 'Infiltration'];
@@ -2194,6 +2230,7 @@
             if (!playerState[playerNum] || !playerState[playerNum].secretTacOpId) return;
 
             holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
             pendingSecretActionPlayerNum = playerNum;
             const playerLabel = escapeAttr(playerState[playerNum].name || `Player ${playerNum}`);
 
@@ -2247,29 +2284,14 @@
 
         function handleSecretTacPointerDown(event, playerNum) {
             const p = playerState[playerNum];
-            if (!p) return;
-
-            if (!p.secretTacOpId) {
-                return;
-            }
+            if (!p || !p.secretTacOpId) return;
 
             event.preventDefault();
             event.stopPropagation();
+            holdingPrimaryPlayerNum = null;
             holdingSecretPlayerNum = playerNum;
             renderPlayers();
             showSecretTacOpPeekModal(playerNum, p.secretTacOpId);
-        }
-
-        function stopHoldingSecretTacOp() {
-            if (holdingSecretPlayerNum === null) return;
-            holdingSecretPlayerNum = null;
-            renderPlayers();
-            const modal = document.getElementById('modalOverlay');
-            if (modal && modal.classList.contains('open') && pendingSecretActionPlayerNum === null) {
-                modal.classList.remove('open');
-                const closeBtn = document.getElementById('modalCloseBtn');
-                if (closeBtn) closeBtn.style.display = '';
-            }
         }
 
         function showSecretTacOpPeekModal(playerNum, tacOpId) {
@@ -2294,6 +2316,159 @@
             `;
 
             document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        /* SECRET PRIMARY OP PICKER / PEEK / REMOVE */
+        function openSecretPrimaryOpPicker(playerNum) {
+            if (!playerState[playerNum]) return;
+            holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
+            pendingSecretActionPlayerNum = playerNum;
+            const playerLabel = escapeAttr(playerState[playerNum].name || `Player ${playerNum}`);
+
+            const optionsHtml = primaryOpOptions.map(opt => `
+                <button
+                    type="button"
+                    class="tac-picker-option"
+                    onclick="selectSecretPrimaryOp(${playerNum}, '${opt.id}')"
+                >
+                    <span>${escapeAttr(opt.label)}</span>
+                    <span style="font-size:0.72rem; color:var(--accent-cyan); text-transform:uppercase;">+50% Bonus</span>
+                </button>
+            `).join('');
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = '';
+
+            document.getElementById('modalCardBody').innerHTML = `
+                <div class="card-header" style="margin-top: 5px;">
+                    <div class="card-title">
+                        <h2>Select Primary Op</h2>
+                        <div class="card-subtitle">${playerLabel}</div>
+                    </div>
+                </div>
+                <p class="rule-text" style="font-size:0.82rem; color:var(--text-dim);">
+                    Once chosen, your Primary Op stays hidden on the tracker and can only be viewed by holding your finger/pointer down on this player's Primary Op button.
+                </p>
+                <div class="tac-picker-options">${optionsHtml}</div>
+            `;
+
+            renderPlayers();
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function selectSecretPrimaryOp(playerNum, opId) {
+            if (!playerState[playerNum] || !getPrimaryOpLabel(opId)) return;
+            playerState[playerNum].secretPrimaryOp = opId;
+            playerState[playerNum].doubledOp = opId;
+            pendingSecretActionPlayerNum = null;
+            renderPlayers();
+            saveTrackerState();
+            closeModal();
+        }
+
+        function handleRemoveSecretPrimaryOpPointerDown(event, playerNum) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!playerState[playerNum] || !playerState[playerNum].secretPrimaryOp) return;
+
+            holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
+            pendingSecretActionPlayerNum = playerNum;
+            const playerLabel = escapeAttr(playerState[playerNum].name || `Player ${playerNum}`);
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = '';
+
+            document.getElementById('modalCardBody').innerHTML = `
+                <div class="card-header" style="margin-top: 5px;">
+                    <div class="card-title">
+                        <h2>Remove Primary Op</h2>
+                        <div class="card-subtitle">${playerLabel}</div>
+                    </div>
+                </div>
+                <p class="rule-text">Are you sure you want to remove your Primary Op selection?</p>
+                <div class="confirm-prompt-actions">
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="confirmRemoveSecretPrimaryOp(${playerNum})"
+                    >
+                        Yes
+                    </button>
+                    <button
+                        type="button"
+                        class="btn"
+                        onclick="cancelRemoveSecretTacOp()"
+                    >
+                        No
+                    </button>
+                </div>
+            `;
+
+            renderPlayers();
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function confirmRemoveSecretPrimaryOp(playerNum) {
+            if (!playerState[playerNum]) return;
+            if (playerState[playerNum].doubledOp === playerState[playerNum].secretPrimaryOp) {
+                playerState[playerNum].doubledOp = null;
+            }
+            playerState[playerNum].secretPrimaryOp = null;
+            pendingSecretActionPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
+            renderPlayers();
+            saveTrackerState();
+            closeModal();
+        }
+
+        function handleSecretPrimaryPointerDown(event, playerNum) {
+            const p = playerState[playerNum];
+            if (!p || !p.secretPrimaryOp) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = playerNum;
+            renderPlayers();
+            showSecretPrimaryOpPeekModal(playerNum, p.secretPrimaryOp);
+        }
+
+        function showSecretPrimaryOpPeekModal(playerNum, opId) {
+            const label = getPrimaryOpLabel(opId);
+            const p = playerState[playerNum];
+            if (!label || !p) return;
+
+            const playerLabel = escapeAttr(p.name || `Player ${playerNum}`);
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = 'none';
+
+            document.getElementById('modalCardBody').innerHTML = `
+                <div class="card-header" style="margin-top: 5px;">
+                    <div class="card-title">
+                        <h2>Primary Op: ${escapeAttr(label)}</h2>
+                        <div class="card-subtitle">${playerLabel} · +50% Bonus Active (Release to Hide)</div>
+                    </div>
+                </div>
+                <p class="rule-text">Your selected Primary Op is <b>${escapeAttr(label)}</b>. It adds 50% (rounded up) of its score to your Total.</p>
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function stopHoldingSecretTacOp() {
+            if (holdingSecretPlayerNum === null && holdingPrimaryPlayerNum === null) return;
+            holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
+            renderPlayers();
+            const modal = document.getElementById('modalOverlay');
+            if (modal && modal.classList.contains('open') && pendingSecretActionPlayerNum === null) {
+                modal.classList.remove('open');
+                const closeBtn = document.getElementById('modalCloseBtn');
+                if (closeBtn) closeBtn.style.display = '';
+            }
         }
 
         function getOperativeSelectionRecord() {
@@ -2454,8 +2629,9 @@
             const killVal = getEffectiveOpValue(playerNum, 'kill');
             let total = critVal + tacVal + killVal;
             
-            if (p.doubledOp) {
-                const primaryBase = getEffectiveOpValue(playerNum, p.doubledOp);
+            const primaryKey = p.secretPrimaryOp || p.doubledOp;
+            if (primaryKey) {
+                const primaryBase = getEffectiveOpValue(playerNum, primaryKey);
                 total += Math.ceil(primaryBase * 0.5);
             }
             return total;
@@ -2503,6 +2679,7 @@
         }
 
         function toggleDouble(playerNum, fieldId) {
+            if (playerState[playerNum].secretPrimaryOp) return;
             if (playerState[playerNum].doubledOp === fieldId) {
                 playerState[playerNum].doubledOp = null; 
             } else {
@@ -2561,11 +2738,18 @@
             for (let i = 1; i <= playerCount; i++) {
                 const p = playerState[i];
                 const currentName = escapeAttr(p.name ?? `Player ${i}`);
+                const activePrimaryKey = p.secretPrimaryOp || p.doubledOp;
                 const hasSecretTacOp = Boolean(p.secretTacOpId && getTacOpById(p.secretTacOpId));
-                const isHolding = holdingSecretPlayerNum === i;
+                const isHoldingTac = holdingSecretPlayerNum === i;
                 const secretButtonLabel = hasSecretTacOp
-                    ? (isHolding ? 'Viewing Tac Op...' : 'Tac Op · Hold')
+                    ? (isHoldingTac ? 'Viewing Tac Op...' : 'Tac Op · Hold')
                     : 'Pick Tac Op';
+
+                const hasSecretPrimaryOp = Boolean(p.secretPrimaryOp && getPrimaryOpLabel(p.secretPrimaryOp));
+                const isHoldingPrimary = holdingPrimaryPlayerNum === i;
+                const primaryButtonLabel = hasSecretPrimaryOp
+                    ? (isHoldingPrimary ? 'Viewing Primary...' : 'Primary · Hold')
+                    : 'Pick Primary Op';
 
                 let colHtml = `
                 <div class="player-col">
@@ -2581,7 +2765,36 @@
                 
                 trackerFields.forEach(field => {
                     if (field.isTotal) {
+                        const primaryClearBtnHtml = hasSecretPrimaryOp ? `
+                            <button
+                                type="button"
+                                class="secret-tac-clear-tile"
+                                onpointerdown="handleRemoveSecretPrimaryOpPointerDown(event, ${i})"
+                                oncontextmenu="event.preventDefault()"
+                                title="Remove Primary Op selection"
+                                aria-label="Remove Primary Op selection"
+                            >
+                                &times;
+                            </button>
+                        ` : '';
+
+                        const primaryActionAttrs = hasSecretPrimaryOp
+                            ? `onpointerdown="handleSecretPrimaryPointerDown(event, ${i})"`
+                            : `onclick="openSecretPrimaryOpPicker(${i})"`;
+
                         colHtml += `
+                        <div class="secret-tac-row">
+                            <button
+                                type="button"
+                                class="secret-tac-btn ${hasSecretPrimaryOp ? 'assigned hold-mode' : 'pick-mode'} ${isHoldingPrimary ? 'holding' : ''}"
+                                ${primaryActionAttrs}
+                                oncontextmenu="event.preventDefault()"
+                                title="${hasSecretPrimaryOp ? 'Press and hold to view secret Primary Op' : 'Choose Primary Op (Crit Op, Tac Op, or Kill Op)'}"
+                            >
+                                ${primaryButtonLabel}
+                            </button>
+                            ${primaryClearBtnHtml}
+                        </div>
                         <div class="counter-box total-box">
                             <span class="field-label">${field.label}</span>
                             <div class="counter-val" id="val-p${i}-total" style="padding: 4px 0; font-size: 1.8rem; color: #fff;">
@@ -2589,7 +2802,7 @@
                             </div>
                         </div>`;
                     } else if (field.id === 'kill') {
-                        const isDoubled = playerState[i].doubledOp === field.id;
+                        const isDoubled = activePrimaryKey === field.id;
                         const doubledClass = isDoubled ? 'doubled' : '';
                         const hasBonus = Boolean(playerState[i].killOpBonus);
                         const displayedKill = getEffectiveOpValue(i, 'kill');
@@ -2626,7 +2839,7 @@
                             </button>
                         </div>`;
                     } else {
-                        const isDoubled = field.canDouble && playerState[i].doubledOp === field.id;
+                        const isDoubled = field.canDouble && activePrimaryKey === field.id;
                         const doubledClass = isDoubled ? 'doubled' : '';
                         const borderColor = field.isAccent && !isDoubled ? 'border-color: var(--accent-gold);' : '';
                         
@@ -2671,7 +2884,7 @@
                             <div class="secret-tac-row">
                                 <button
                                     type="button"
-                                    class="secret-tac-btn ${hasSecretTacOp ? 'assigned hold-mode' : 'pick-mode'} ${isHolding ? 'holding' : ''}"
+                                    class="secret-tac-btn ${hasSecretTacOp ? 'assigned hold-mode' : 'pick-mode'} ${isHoldingTac ? 'holding' : ''}"
                                     ${actionAttrs}
                                     oncontextmenu="event.preventDefault()"
                                     title="${hasSecretTacOp ? 'Press and hold to view secret Tac Op' : 'Choose 1 of the 12 Tac Ops'}"
@@ -3203,6 +3416,7 @@
             }
             pendingSecretActionPlayerNum = null;
             holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
             const closeBtn = document.getElementById('modalCloseBtn');
             if (closeBtn) closeBtn.style.display = '';
             document.getElementById('modalOverlay').classList.remove('open');
