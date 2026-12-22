@@ -1,3 +1,11 @@
+Here is the full regenerated `index.html` with all of those updates applied cleanly:
+
+* **Fixed CSS reset typo:** Restored `* { ... }` (your pasted snippet had `- { ... }`).
+* **Secret Primary Op privacy:** Selecting a secret Primary Op no longer highlights or adds `+50%` to `Crit Op`, `Tac Op`, or `Kill Op`. Clicking a `Crit Op` / `Tac Op` / `Kill Op` label still toggles the `+50%` bonus manually at the end of the game.
+* **Keywords section & descriptions:** Renamed the buzzwords code/section to `keywords` (`keywordsList`, `activeKeywordId`, `toggleKeyword`, `renderKeywordsHtml`, `#keywordsSection`, `.keywords-section`, etc.) and updated all 8 reminder notes to match your exact text.
+* **Sticky central card & Quick Reference:** Kept `.card-detail` and `.sidebar-right` sticky while scrolling.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -672,7 +680,7 @@
         .pinned-card .mini-body { font-size: 0.75rem; color: var(--text-dim); line-height: 1.3; }
 
         /* KEYWORDS SECTION IN PINNED SIDEBAR */
-        .buzzwords-section {
+        .keywords-section {
             margin-top: 8px;
             padding-top: 6px;
             border-top: 1px solid var(--border-color);
@@ -681,7 +689,7 @@
             gap: 5px;
         }
 
-        .buzzwords-header {
+        .keywords-header {
             font-size: 0.72rem;
             font-weight: bold;
             text-transform: uppercase;
@@ -692,13 +700,13 @@
             align-items: center;
         }
 
-        .buzzwords-grid {
+        .keywords-grid {
             display: flex;
             flex-wrap: wrap;
             gap: 5px;
         }
 
-        .buzzword-tile {
+        .keyword-tile {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             border-left: 3px solid var(--accent-orange);
@@ -715,19 +723,19 @@
             transition: background-color 0.15s, border-color 0.15s, color 0.15s;
         }
 
-        .buzzword-tile:hover {
+        .keyword-tile:hover {
             border-color: var(--accent-orange);
             background-color: #2c313d;
             color: #fff;
         }
 
-        .buzzword-tile.active {
+        .keyword-tile.active {
             background-color: rgba(217, 83, 30, 0.18);
             border-color: var(--accent-orange);
             color: var(--accent-orange);
         }
 
-        .buzzword-note {
+        .keyword-note {
             background-color: var(--card-bg);
             border: 1px solid var(--accent-orange);
             border-radius: 6px;
@@ -737,7 +745,7 @@
             color: var(--text-light);
         }
 
-        .buzzword-note-header {
+        .keyword-note-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -748,7 +756,7 @@
             text-transform: uppercase;
         }
 
-        .buzzword-note-close {
+        .keyword-note-close {
             background: none;
             border: none;
             color: var(--text-dim);
@@ -758,7 +766,7 @@
             padding: 0 2px;
         }
 
-        .buzzword-note-close:hover {
+        .keyword-note-close:hover {
             color: #fff;
         }
 
@@ -1454,52 +1462,52 @@
         let rulesDatabase = [];
         let selectedId = null;
         let pinnedIds = [];
-        let activeBuzzwordId = null;
+        let activeKeywordId = null;
         let holdingSecretPlayerNum = null;
         let holdingPrimaryPlayerNum = null;
         let pendingSecretActionPlayerNum = null;
 
         // KEYWORDS QUICK REMINDERS
-        const buzzwordsList = [
+        const keywordsList = [
             {
                 id: 'bw_visibility',
                 label: 'Visibility',
-                note: 'Draw a line from the operative\'s head to any part of the target operative\'s base/body (excluding weapons/extensions unless stated).'
+                note: 'Draw a line from the operative\'s head to any part of the target operative\'s base/body.'
             },
             {
                 id: 'bw_cover',
                 label: 'Cover',
-                note: 'Target is within 1" of intervening Light/Heavy/Portable terrain and within 2" of the cover line; allows retaining 1 normal save on a roll of Save+ (unless Saturate/Piercing applies).'
+                note: 'Target is within 1" of intervening Light/Heavy/Portable terrain and more than 2" away from shooting operative; auto-retain 1 normal as save.'
             },
             {
                 id: 'bw_obscuring',
                 label: 'Obscuring',
-                note: 'Target is more than 2" from intervening Heavy terrain while the shooter is more than 2" from it; shooting operatives cannot be valid targets unless ignored (e.g., Vantage/rules).'
+                note: 'Target is more than 2" from intervening Heavy terrain while the shooter is more than 2" from it; Can\'t retain crits and lose 1 successful hit.'
             },
             {
                 id: 'bw_door_fight',
                 label: 'Door Fight',
-                note: 'Close quarters hatch/doorway fight/combat check: check hatch state, control range across/through doors, and close-quarters engagement rules.'
+                note: 'When touching a door you can fight any operative within 2 inches of the other side.'
             },
             {
                 id: 'bw_vantage_accurate',
                 label: 'Vantage: Accurate',
-                note: 'From Vantage point (at least 2" higher), gain Accurate 1 (or Accurate 2 if higher/specified) against targets on a Conceal order in cover.'
+                note: 'From Vantage point (at least 2" higher), gain Accurate 1 (or Accurate 2 if at least 4" higher).'
             },
             {
                 id: 'bw_vantage_conceal_save',
                 label: 'Vantage: Improved conceal save',
-                note: 'Check Vantage and cover/order rules for retaining saves/improved conceal saves when shooting from or at Vantage.'
+                note: 'If in conceal in light cover and being shot from vantage, auto-retain 2 normal saves or 1 crit save.'
             },
             {
                 id: 'bw_wounded',
                 label: 'Wounded',
-                note: 'Operative has fewer than its starting Wounds remaining; check for injured/wounded penalties or faction wound-triggered abilities.'
+                note: 'Operative has fewer than half it\'s starting Wounds remaining; lose 2" movement and -1 to hit when attacking.'
             },
             {
                 id: 'bw_close_quarters',
                 label: 'Close Quarters',
-                note: 'Confined/hatch/room rules apply: check line of sight/visibility through hatches, Blast/Torrent/range limits, and room control.'
+                note: 'Terrain rule -  Blast/Torrent/dev-X gain lethal 5+ .'
             }
         ];
         
@@ -2333,7 +2341,7 @@
                     onclick="selectSecretPrimaryOp(${playerNum}, '${opt.id}')"
                 >
                     <span>${escapeAttr(opt.label)}</span>
-                    <span style="font-size:0.72rem; color:var(--accent-cyan); text-transform:uppercase;">+50% Bonus</span>
+                    <span style="font-size:0.72rem; color:var(--accent-cyan); text-transform:uppercase;">Secret</span>
                 </button>
             `).join('');
 
@@ -2348,7 +2356,7 @@
                     </div>
                 </div>
                 <p class="rule-text" style="font-size:0.82rem; color:var(--text-dim);">
-                    Once chosen, your Primary Op stays hidden on the tracker and can only be viewed by holding your finger/pointer down on this player's Primary Op button.
+                    Once chosen, your Primary Op stays hidden on the tracker and can only be viewed by holding your finger/pointer down on this player's Primary Op button. Toggle +50% on the Op label at the end of the game.
                 </p>
                 <div class="tac-picker-options">${optionsHtml}</div>
             `;
@@ -2360,7 +2368,6 @@
         function selectSecretPrimaryOp(playerNum, opId) {
             if (!playerState[playerNum] || !getPrimaryOpLabel(opId)) return;
             playerState[playerNum].secretPrimaryOp = opId;
-            playerState[playerNum].doubledOp = opId;
             pendingSecretActionPlayerNum = null;
             renderPlayers();
             saveTrackerState();
@@ -2412,9 +2419,6 @@
 
         function confirmRemoveSecretPrimaryOp(playerNum) {
             if (!playerState[playerNum]) return;
-            if (playerState[playerNum].doubledOp === playerState[playerNum].secretPrimaryOp) {
-                playerState[playerNum].doubledOp = null;
-            }
             playerState[playerNum].secretPrimaryOp = null;
             pendingSecretActionPlayerNum = null;
             holdingPrimaryPlayerNum = null;
@@ -2449,10 +2453,10 @@
                 <div class="card-header" style="margin-top: 5px;">
                     <div class="card-title">
                         <h2>Primary Op: ${escapeAttr(label)}</h2>
-                        <div class="card-subtitle">${playerLabel} · +50% Bonus Active (Release to Hide)</div>
+                        <div class="card-subtitle">${playerLabel} · Secret Selection (Release to Hide)</div>
                     </div>
                 </div>
-                <p class="rule-text">Your selected Primary Op is <b>${escapeAttr(label)}</b>. It adds 50% (rounded up) of its score to your Total.</p>
+                <p class="rule-text">Your selected Primary Op is <b>${escapeAttr(label)}</b>. At the end of the game, click the <b>${escapeAttr(label)}</b> label to apply its +50% bonus (rounded up).</p>
             `;
 
             document.getElementById('modalOverlay').classList.add('open');
@@ -2629,9 +2633,8 @@
             const killVal = getEffectiveOpValue(playerNum, 'kill');
             let total = critVal + tacVal + killVal;
             
-            const primaryKey = p.secretPrimaryOp || p.doubledOp;
-            if (primaryKey) {
-                const primaryBase = getEffectiveOpValue(playerNum, primaryKey);
+            if (p.doubledOp) {
+                const primaryBase = getEffectiveOpValue(playerNum, p.doubledOp);
                 total += Math.ceil(primaryBase * 0.5);
             }
             return total;
@@ -2679,7 +2682,6 @@
         }
 
         function toggleDouble(playerNum, fieldId) {
-            if (playerState[playerNum].secretPrimaryOp) return;
             if (playerState[playerNum].doubledOp === fieldId) {
                 playerState[playerNum].doubledOp = null; 
             } else {
@@ -2738,7 +2740,7 @@
             for (let i = 1; i <= playerCount; i++) {
                 const p = playerState[i];
                 const currentName = escapeAttr(p.name ?? `Player ${i}`);
-                const activePrimaryKey = p.secretPrimaryOp || p.doubledOp;
+                const activePrimaryKey = p.doubledOp;
                 const hasSecretTacOp = Boolean(p.secretTacOpId && getTacOpById(p.secretTacOpId));
                 const isHoldingTac = holdingSecretPlayerNum === i;
                 const secretButtonLabel = hasSecretTacOp
@@ -2807,7 +2809,7 @@
                         const hasBonus = Boolean(playerState[i].killOpBonus);
                         const displayedKill = getEffectiveOpValue(i, 'kill');
                         
-                        let labelHtml = `<span class="field-label clickable" onclick="toggleDouble(${i}, '${field.id}')" title="Click to select as Primary (+50% points)">
+                        let labelHtml = `<span class="field-label clickable" onclick="toggleDouble(${i}, '${field.id}')" title="Click to toggle +50% points">
                             ${field.label} ${isDoubled ? '<span class="dbl-badge">+50%</span>' : ''}
                         </span>`;
 
@@ -2845,7 +2847,7 @@
                         
                         let labelHtml = field.label;
                         if (field.canDouble) {
-                            labelHtml = `<span class="field-label clickable" onclick="toggleDouble(${i}, '${field.id}')" title="Click to select as Primary (+50% points)">
+                            labelHtml = `<span class="field-label clickable" onclick="toggleDouble(${i}, '${field.id}')" title="Click to toggle +50% points">
                                 ${field.label} ${isDoubled ? '<span class="dbl-badge">+50%</span>' : ''}
                             </span>`;
                         } else {
@@ -2984,7 +2986,7 @@
             rulesDatabase = allFactions[name];
             pinnedIds = []; 
             rosterTrackers = []; 
-            activeBuzzwordId = null;
+            activeKeywordId = null;
             selectedId = 'faction_operative_selection';
             
             document.getElementById('factionDropdown').value = name;
@@ -3249,36 +3251,36 @@
             renderPinned();
         }
 
-        function toggleBuzzword(buzzwordId) {
-            activeBuzzwordId = activeBuzzwordId === buzzwordId ? null : buzzwordId;
+        function toggleKeyword(keywordId) {
+            activeKeywordId = activeKeywordId === keywordId ? null : keywordId;
             renderPinned();
         }
 
-        function renderBuzzwordsHtml() {
-            const activeItem = buzzwordsList.find(b => b.id === activeBuzzwordId);
-            const tilesHtml = buzzwordsList.map(bw => {
-                const isSelected = bw.id === activeBuzzwordId;
+        function renderKeywordsHtml() {
+            const activeItem = keywordsList.find(k => k.id === activeKeywordId);
+            const tilesHtml = keywordsList.map(kw => {
+                const isSelected = kw.id === activeKeywordId;
                 return `
                     <button
                         type="button"
-                        class="buzzword-tile ${isSelected ? 'active' : ''}"
+                        class="keyword-tile ${isSelected ? 'active' : ''}"
                         aria-pressed="${isSelected}"
-                        onclick="event.stopPropagation(); toggleBuzzword('${bw.id}')"
-                        title="Toggle quick reminder for ${escapeAttr(bw.label)}"
+                        onclick="event.stopPropagation(); toggleKeyword('${kw.id}')"
+                        title="Toggle quick reminder for ${escapeAttr(kw.label)}"
                     >
-                        <span>${escapeAttr(bw.label)}</span>
+                        <span>${escapeAttr(kw.label)}</span>
                     </button>
                 `;
             }).join('');
 
             const noteHtml = activeItem ? `
-                <div class="buzzword-note" onclick="event.stopPropagation()">
-                    <div class="buzzword-note-header">
+                <div class="keyword-note" onclick="event.stopPropagation()">
+                    <div class="keyword-note-header">
                         <span>${escapeAttr(activeItem.label)}</span>
                         <button
                             type="button"
-                            class="buzzword-note-close"
-                            onclick="toggleBuzzword('${activeItem.id}')"
+                            class="keyword-note-close"
+                            onclick="toggleKeyword('${activeItem.id}')"
                             title="Close reminder"
                         >&times;</button>
                     </div>
@@ -3287,11 +3289,11 @@
             ` : '';
 
             return `
-                <div class="buzzwords-section" id="buzzwordsSection">
-                    <div class="buzzwords-header">
+                <div class="keywords-section" id="keywordsSection">
+                    <div class="keywords-header">
                         <span>Keywords</span>
                     </div>
-                    <div class="buzzwords-grid">${tilesHtml}</div>
+                    <div class="keywords-grid">${tilesHtml}</div>
                     ${noteHtml}
                 </div>
             `;
@@ -3335,7 +3337,7 @@
                 });
             }
 
-            html += renderBuzzwordsHtml();
+            html += renderKeywordsHtml();
             list.innerHTML = html;
         }
 
@@ -3424,3 +3426,5 @@
     </script>
 </body>
 </html>
+
+```
