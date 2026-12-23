@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -327,12 +327,44 @@
         /* LEFT COLUMN */
         .sidebar-left {
             width: 18.5rem;
+            min-width: 120px;
+            max-width: 75vw;
             background-color: var(--panel-bg);
             border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
             height: 100%;
+        }
+
+        /* DRAGGABLE DIVIDER BETWEEN LEFT SIDEBAR AND MAIN CONTENT */
+        .sidebar-resizer {
+            width: 10px;
+            margin-left: -5px;
+            margin-right: -5px;
+            background: transparent;
+            cursor: col-resize;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 30;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-resizer::after {
+            content: "";
+            width: 3px;
+            height: 44px;
+            border-radius: 999px;
+            background-color: var(--border-color);
+            transition: background-color 0.15s ease;
+        }
+
+        .sidebar-resizer:hover::after,
+        .sidebar-resizer.dragging::after {
+            background-color: var(--accent-orange);
         }
 
         .search-box {
@@ -1272,6 +1304,16 @@
                 grid-template-columns: 1fr;
                 max-height: 45vh;
             }
+            .sidebar-left {
+                width: 10.5rem;
+                min-width: 84px;
+                max-width: 75vw;
+            }
+            .sidebar-resizer {
+                width: 14px;
+                margin-left: -7px;
+                margin-right: -7px;
+            }
             .sidebar-right {
                 position: fixed;
                 top: calc(var(--header-height) + var(--checkpoints-bar-height));
@@ -1383,6 +1425,9 @@
             </div>
             <div class="nav-list" id="navList"></div>
         </div>
+
+        <!-- Resizable Divider -->
+        <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize operative list"></div>
 
         <!-- Main Content -->
         <div class="main-content" id="mainContent">
@@ -1506,6 +1551,63 @@
         
         // ROSTER / WOUND TRACKING STORAGE
         let rosterTrackers = [];
+
+        // SIDEBAR RESIZER STORAGE
+        const SIDEBAR_WIDTH_KEY = 'kt_dashboard_sidebar_left_width_v1';
+
+        function initSidebarResizer() {
+            const sidebar = document.querySelector('.sidebar-left');
+            const resizer = document.getElementById('sidebarResizer');
+            const dashboard = document.querySelector('.dashboard');
+            if (!sidebar || !resizer || !dashboard) return;
+
+            const clampWidth = (px) => {
+                const maxPx = Math.max(140, dashboard.clientWidth - 140);
+                const minPx = window.innerWidth <= 768 ? 84 : 150;
+                return Math.min(maxPx, Math.max(minPx, px));
+            };
+
+            const saved = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+            if (!Number.isNaN(saved) && saved > 0) {
+                sidebar.style.width = `${clampWidth(saved)}px`;
+            }
+
+            let dragging = false;
+
+            resizer.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                resizer.classList.add('dragging');
+                resizer.setPointerCapture(e.pointerId);
+                document.body.style.cursor = 'col-resize';
+                e.preventDefault();
+            });
+
+            resizer.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                const rect = dashboard.getBoundingClientRect();
+                const nextWidth = clampWidth(e.clientX - rect.left);
+                sidebar.style.width = `${nextWidth}px`;
+            });
+
+            const stopDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                if (e && resizer.hasPointerCapture(e.pointerId)) {
+                    resizer.releasePointerCapture(e.pointerId);
+                }
+                localStorage.setItem(SIDEBAR_WIDTH_KEY, String(sidebar.getBoundingClientRect().width));
+            };
+
+            resizer.addEventListener('pointerup', stopDrag);
+            resizer.addEventListener('pointercancel', stopDrag);
+
+            window.addEventListener('resize', () => {
+                const current = sidebar.getBoundingClientRect().width;
+                sidebar.style.width = `${clampWidth(current)}px`;
+            });
+        }
 
         // GAME CHECKPOINTS CONFIGURATION
         const CHECKPOINTS_STORAGE_KEY = 'kt_dashboard_game_checkpoints_v1';
@@ -2506,6 +2608,7 @@
             window.addEventListener('pointercancel', stopHoldingSecretTacOp);
             window.addEventListener('blur', stopHoldingSecretTacOp);
 
+            initSidebarResizer();
             loadCheckpointsState();
             applyCheckpointsCollapseState();
             renderCheckpoints();
