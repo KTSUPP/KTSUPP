@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1037,6 +1037,58 @@
             border-color: var(--accent-orange);
             background-color: rgba(217, 83, 30, 0.25);
             color: #fff;
+        }
+
+        /* VISIBLE CRIT OP BUTTON (NOT SECRET) */
+        .crit-op-btn {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 5px;
+            border-radius: 5px;
+            border: 1px dashed var(--accent-gold);
+            background-color: rgba(243, 156, 18, 0.08);
+            color: var(--accent-gold);
+            font-size: 0.68rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            line-height: 1.25;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .crit-op-btn:hover {
+            background-color: rgba(243, 156, 18, 0.16);
+            color: #fff;
+        }
+
+        .crit-op-btn.assigned {
+            border: 1px solid var(--accent-green);
+            background-color: rgba(46, 204, 113, 0.14);
+            color: #c8f7dc;
+        }
+
+        .modal-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent-orange);
+            padding-right: 28px;
+        }
+
+        .modal-header-row .card-header {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            flex: 1;
+            min-width: 180px;
         }
 
         .secret-tac-clear-tile {
@@ -2110,6 +2162,7 @@
             return {
                 name: `Player ${playerNum}`,
                 crit: 0,
+                critOpId: null,
                 tac: 0,
                 secretTacOpId: null,
                 secretPrimaryOp: null,
@@ -2163,10 +2216,14 @@
                     const validPrimary = ['crit', 'tac', 'kill'].includes(savedPlayer.secretPrimaryOp)
                         ? savedPlayer.secretPrimaryOp
                         : null;
+                    const validCritOp = typeof savedPlayer.critOpId === 'string' && getCritOpById(savedPlayer.critOpId)
+                        ? savedPlayer.critOpId
+                        : null;
                     playerState[i] = {
                         ...defaults,
                         ...savedPlayer,
                         name: rawName,
+                        critOpId: validCritOp,
                         secretTacOpId: typeof savedPlayer.secretTacOpId === 'string' ? savedPlayer.secretTacOpId : null,
                         secretPrimaryOp: validPrimary
                     };
@@ -2264,9 +2321,99 @@
             return getAllTwelveTacOps().find(op => op.id === tacOpId) || null;
         }
 
+        function getCritOpById(critOpId) {
+            if (!critOpId) return null;
+            return critOps.find(op => op.id === critOpId) || null;
+        }
+
         function getPrimaryOpLabel(opId) {
             const found = primaryOpOptions.find(o => o.id === opId);
             return found ? found.label : null;
+        }
+
+        /* VISIBLE CRIT OP PICKER / RANDOMIZER / CLEAR */
+        function openCritOpPicker(playerNum) {
+            if (!playerState[playerNum]) return;
+            holdingSecretPlayerNum = null;
+            holdingPrimaryPlayerNum = null;
+            pendingSecretActionPlayerNum = playerNum;
+            const playerLabel = escapeAttr(playerState[playerNum].name || `Player ${playerNum}`);
+            const currentOp = getCritOpById(playerState[playerNum].critOpId);
+
+            const optionsHtml = critOps.map(op => {
+                const isCurrent = currentOp && currentOp.id === op.id;
+                return `
+                    <button
+                        type="button"
+                        class="tac-picker-option"
+                        style="${isCurrent ? 'border-color: var(--accent-green); background-color: rgba(46, 204, 113, 0.14);' : ''}"
+                        onclick="selectCritOp(${playerNum}, '${op.id}')"
+                    >
+                        <span>${escapeAttr(op.title)}</span>
+                        <span style="font-size:0.72rem; color:${isCurrent ? 'var(--accent-green)' : 'var(--accent-gold)'}; text-transform:uppercase;">${isCurrent ? 'Selected' : 'Crit Op'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.style.display = '';
+
+            document.getElementById('modalCardBody').innerHTML = `
+                <div class="modal-header-row">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>Select Crit Op</h2>
+                            <div class="card-subtitle">${playerLabel} · All ${critOps.length} Crit Ops</div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="randomizeCritOp(${playerNum})"
+                    >
+                        🎲 Randomizer
+                    </button>
+                </div>
+                <p class="rule-text" style="font-size:0.82rem; color:var(--text-dim);">
+                    Pick a Crit Op below or hit <b>Randomizer</b> to randomly select one. Unlike Tac Op and Primary Op, your selected Crit Op stays visible on the tracker.
+                </p>
+                <div class="tac-picker-options">${optionsHtml}</div>
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function selectCritOp(playerNum, critOpId) {
+            if (!playerState[playerNum] || !getCritOpById(critOpId)) return;
+            playerState[playerNum].critOpId = critOpId;
+            pendingSecretActionPlayerNum = null;
+            renderPlayers();
+            saveTrackerState();
+            closeModal();
+        }
+
+        function randomizeCritOp(playerNum) {
+            if (!playerState[playerNum] || critOps.length === 0) return;
+            const currentId = playerState[playerNum].critOpId;
+            let pool = critOps;
+            if (critOps.length > 1 && currentId) {
+                pool = critOps.filter(op => op.id !== currentId);
+            }
+            const picked = pool[Math.floor(Math.random() * pool.length)];
+            playerState[playerNum].critOpId = picked.id;
+            pendingSecretActionPlayerNum = null;
+            renderPlayers();
+            saveTrackerState();
+            closeModal();
+        }
+
+        function clearCritOp(event, playerNum) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!playerState[playerNum]) return;
+            playerState[playerNum].critOpId = null;
+            renderPlayers();
+            saveTrackerState();
         }
 
         function openSecretTacOpPicker(playerNum) {
@@ -2837,6 +2984,9 @@
                 const p = playerState[i];
                 const currentName = escapeAttr(p.name ?? `Player ${i}`);
                 const activePrimaryKey = p.doubledOp;
+                const selectedCritOp = getCritOpById(p.critOpId);
+                const hasCritOp = Boolean(selectedCritOp);
+                const critButtonLabel = hasCritOp ? escapeAttr(selectedCritOp.title) : 'Pick Crit Op';
                 const hasSecretTacOp = Boolean(p.secretTacOpId && getTacOpById(p.secretTacOpId));
                 const isHoldingTac = holdingSecretPlayerNum === i;
                 const secretButtonLabel = hasSecretTacOp
@@ -2959,6 +3109,33 @@
                                 <button class="btn-inc" onclick="updatePlayerVal(${i}, '${field.id}', 1)">▶</button>
                             </div>
                         </div>`;
+
+                        if (field.id === 'crit') {
+                            const critClearBtnHtml = hasCritOp ? `
+                                <button
+                                    type="button"
+                                    class="secret-tac-clear-tile"
+                                    onclick="clearCritOp(event, ${i})"
+                                    title="Clear Crit Op selection"
+                                    aria-label="Clear Crit Op selection"
+                                >
+                                    &times;
+                                </button>
+                            ` : '';
+
+                            colHtml += `
+                            <div class="secret-tac-row">
+                                <button
+                                    type="button"
+                                    class="crit-op-btn ${hasCritOp ? 'assigned' : ''}"
+                                    onclick="openCritOpPicker(${i})"
+                                    title="${hasCritOp ? `Crit Op: ${critButtonLabel} (click to change or randomize)` : 'Select or randomize Crit Op'}"
+                                >
+                                    ${critButtonLabel}
+                                </button>
+                                ${critClearBtnHtml}
+                            </div>`;
+                        }
 
                         if (field.id === 'tac') {
                             const clearBtnHtml = hasSecretTacOp ? `
